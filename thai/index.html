@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#b45309">
+<title>Thai ဆပွား — ထိုင်းစကားပြော လေ့ကျင့်ရေး</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#faf7f2; --card:#ffffff; --ink:#292524; --muted:#78716c;
+    --line:#e7e0d4; --accent:#b45309; --accent-soft:#fef3c7;
+    --green:#15803d; --green-soft:#dcfce7; --red:#b91c1c; --red-soft:#fee2e2;
+    --radius:16px;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Padauk","Noto Sans Myanmar",system-ui,sans-serif;}
+  .thai{font-family:"Noto Sans Thai","Thonburi",system-ui,sans-serif;}
+  header{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.96);
+    border-bottom:1px solid var(--line);padding:10px 16px;
+    display:flex;align-items:center;justify-content:space-between;}
+  header .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;}
+  header .badge{width:34px;height:34px;border-radius:10px;background:var(--accent);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  header .stats{font-size:13px;color:var(--muted);font-weight:600;}
+  main{max-width:640px;margin:0 auto;padding:16px 16px 96px;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:12px;}
+  h2{font-size:19px;margin:4px 0 10px;}
+  h3{font-size:15px;margin:0 0 8px;color:var(--accent);}
+  .muted{color:var(--muted);font-size:14px;line-height:1.55;}
+  .big-btn{display:block;width:100%;padding:15px;border:none;border-radius:14px;
+    background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+    font-family:inherit;}
+  .big-btn:active{opacity:.85;}
+  .ghost-btn{display:block;width:100%;padding:13px;border:1px solid var(--line);
+    border-radius:14px;background:#fff;color:var(--ink);font-size:15px;font-weight:600;
+    cursor:pointer;font-family:inherit;margin-top:8px;}
+  .row{display:flex;gap:8px;align-items:center;}
+  .grow{flex:1;}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;
+    font-weight:700;background:var(--accent-soft);color:var(--accent);}
+  .pill.done{background:var(--green-soft);color:var(--green);}
+  .progress{height:8px;background:#eee7da;border-radius:99px;overflow:hidden;margin:8px 0 4px;}
+  .progress>div{height:100%;background:var(--accent);border-radius:99px;transition:width .3s;}
+  .sent{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #f3eee3;}
+  .sent:last-child{border-bottom:none;}
+  .play{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--accent-soft);color:var(--accent);font-size:17px;}
+  .play:active{background:var(--accent);color:#fff;}
+  .sent .th{font-size:20px;font-weight:600;line-height:1.35;}
+  .sent .ph{font-size:14px;color:var(--accent);margin-top:1px;}
+  .sent .my{font-size:14px;color:var(--muted);margin-top:1px;}
+  .formula{font-size:17px;font-weight:700;background:var(--accent-soft);
+    border-radius:12px;padding:12px 14px;line-height:1.6;}
+  .week-title{font-size:14px;font-weight:700;color:var(--muted);margin:18px 2px 8px;}
+  .lesson-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:8px;cursor:pointer;font-family:inherit;}
+  .lesson-item .num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    background:#f5efe3;color:var(--accent);font-weight:700;display:flex;
+    align-items:center;justify-content:center;font-size:14px;}
+  .lesson-item.done .num{background:var(--green);color:#fff;}
+  .lesson-item .t{font-size:15px;font-weight:600;}
+  .lesson-item .s{font-size:13px;color:var(--muted);}
+  .slot-label{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 13px;font-size:15px;cursor:pointer;font-family:inherit;}
+  .chip small{color:var(--muted);font-size:12px;margin-left:4px;}
+  .chip.sel{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .chip.sel small{color:#fde68a;}
+  .built{background:#292524;color:#fff;border-radius:var(--radius);padding:18px;margin:16px 0 12px;}
+  .built .th{font-size:24px;font-weight:700;line-height:1.4;}
+  .built .ph{color:#fbbf24;font-size:15px;margin-top:4px;}
+  .built .my{color:#d6d3d1;font-size:14px;margin-top:2px;}
+  select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;
+    font-size:15px;font-family:inherit;background:#fff;}
+  .flash{text-align:center;padding:28px 16px;}
+  .flash .prompt{font-size:21px;font-weight:700;line-height:1.5;}
+  .flash .answer-th{font-size:27px;font-weight:700;margin-top:14px;}
+  .flash .answer-ph{color:var(--accent);font-size:16px;margin-top:2px;}
+  .grade-row{display:flex;gap:8px;margin-top:16px;}
+  .grade{flex:1;padding:14px 4px;border:none;border-radius:12px;font-size:15px;
+    font-weight:700;cursor:pointer;font-family:inherit;}
+  .grade.again{background:var(--red-soft);color:var(--red);}
+  .grade.hard{background:var(--accent-soft);color:var(--accent);}
+  .grade.good{background:var(--green-soft);color:var(--green);}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;
+    border-top:1px solid var(--line);display:flex;
+    padding-bottom:env(safe-area-inset-bottom);}
+  nav button{flex:1;background:none;border:none;padding:9px 0 7px;cursor:pointer;
+    font-family:inherit;color:var(--muted);font-size:12px;font-weight:600;}
+  nav button .ico{display:block;font-size:21px;line-height:1.2;}
+  nav button.active{color:var(--accent);}
+  nav .dot{display:inline-block;min-width:18px;height:18px;line-height:18px;
+    border-radius:99px;background:var(--red);color:#fff;font-size:11px;
+    padding:0 5px;vertical-align:top;margin-left:2px;}
+  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);
+    background:#292524;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .speed-row{display:flex;gap:6px;}
+  .speed-row button{border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .speed-row button.sel{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .tone-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;text-align:center;}
+  .tone-cell{border:1px solid var(--line);border-radius:12px;padding:10px 2px;background:#fff;cursor:pointer;}
+  .tone-cell .th{font-size:22px;font-weight:700;}
+  .tone-cell .lb{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;}
+  .back{background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;
+    cursor:pointer;padding:0 0 10px;font-family:inherit;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="badge thai">ไท</span> Thai ဆပွား</div>
+  <div class="stats" id="header-stats">🔥 0 ရက်</div>
+</header>
+
+<main>
+  <section class="screen" id="screen-today">
+    <div class="card">
+      <h2 id="today-title">ဒီနေ့ လေ့ကျင့်ရန်</h2>
+      <div class="muted" id="today-sub"></div>
+      <div class="progress"><div id="overall-bar" style="width:0%"></div></div>
+      <div class="muted" id="overall-label"></div>
+    </div>
+    <div class="card" id="today-plan"></div>
+    <div class="card">
+      <h3>အသံ ၅ သံ (Tone) — နှိပ်ပြီး နားထောင်၊ လိုက်ပြော</h3>
+      <div class="tone-grid" id="tone-grid"></div>
+      <p class="muted" style="margin:10px 0 0">ထိုင်းစကားမှာ အသံ အတက်အကျ ပြောင်းရင် အဓိပ္ပာယ် ပြောင်းတယ်။
+      စာလုံး စည်းကမ်း မကျက်နဲ့ — စကားလုံး တစ်လုံးချင်းကို သူ့အသံနဲ့ တွဲပြီး နားနဲ့ မှတ်ပါ။</p>
+    </div>
+    <div class="card">
+      <h3>နေ့တိုင်း လုပ်နည်း (၆၀–၇၅ မိနစ်)</h3>
+      <p class="muted" style="margin:0">
+      ၁။ <b>ပြန်နွှေး</b> အရင် ရှင်း (၁၀ မိနစ်)<br>
+      ၂။ <b>သင်ခန်းစာ</b> အသစ် ၁ ခု — နားထောင်၊ လိုက်ပြော (၂၀ မိနစ်)<br>
+      ၃။ <b>ဆပွား</b> builder နဲ့ စာကြောင်း အသစ်တွေ ကိုယ်တိုင် တည်ဆောက် ပြော (၂၀ မိနစ်)<br>
+      ၄။ အသံ ကျယ်ကျယ် ပြောပြီး လေ့ကျင့် — စိတ်ထဲ ပြောတာ မတွက်ဘူး<br>
+      မအားတဲ့ ရက်ဆို ပြန်နွှေး + လိုက်ပြော ၁၅ မိနစ်ပဲ လုပ်။ ရက် မပြတ်ဖို့က အရေးကြီးဆုံး။</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-lessons">
+    <div id="lesson-list-wrap"></div>
+    <div id="lesson-detail-wrap" style="display:none"></div>
+  </section>
+
+  <section class="screen" id="screen-builder">
+    <div class="card">
+      <h2>ဆပွား — စာကြောင်း တည်ဆောက်စက်</h2>
+      <p class="muted" style="margin-top:0">Pattern တစ်ခု ရွေး၊ အစိတ်အပိုင်းတွေ လဲပြောင်းပြီး
+      စာကြောင်း အသစ်တွေ ကိုယ်တိုင် ဖန်တီးပြောပါ။ ဒါက ဆပွားနည်းရဲ့ အနှစ်သာရပဲ —
+      pattern နည်းနည်း × စကားလုံး များများ = ပြောနိုင်တာ ထောင်ချီ။</p>
+      <select id="formula-select"></select>
+      <div id="builder-slots"></div>
+      <div class="built">
+        <div class="th thai" id="built-th"></div>
+        <div class="ph" id="built-ph"></div>
+        <div class="my" id="built-my"></div>
+      </div>
+      <button class="big-btn" id="built-play">🔊 နားထောင်ပြီး လိုက်ပြော</button>
+      <button class="ghost-btn" id="built-save">⭐ ပြန်နွှေးစာရင်းထဲ ထည့်မယ်</button>
+      <p class="muted" id="built-capacity" style="text-align:center;margin-bottom:0"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-review">
+    <div id="review-wrap"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-screen="today" class="active"><span class="ico">🏠</span>ဒီနေ့</button>
+  <button data-screen="lessons"><span class="ico">📚</span>သင်ခန်းစာ</button>
+  <button data-screen="builder"><span class="ico">🧩</span>ဆပွား</button>
+  <button data-screen="review"><span class="ico">🔁</span>ပြန်နွှေး<span class="dot" id="review-dot" style="display:none">0</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* Sentence format: [Thai, Burmese pronunciation, Burmese meaning]
+   Pronunciation is an approximation — the audio is the real model. */
+
+const TIME = [
+  ["", "", ""],
+  ["วันนี้", "ဝမ်နီး", "ဒီနေ့"],
+  ["พรุ่งนี้", "ဖရုန်နီး", "မနက်ဖြန်"],
+  ["ตอนนี้", "တော်နီး", "အခု"],
+  ["ตอนเย็น", "တော်ယင်", "ညနေ"],
+  ["วันหยุด", "ဝမ်ယုတ်", "ရုံးပိတ်ရက်"]
+];
+const PLACES = [
+  ["ตลาด", "တလတ်", "ဈေး"],
+  ["โรงงาน", "ရုန်ငန်", "စက်ရုံ"],
+  ["โรงพยาบาล", "ရုန်ဖယာဘန်", "ဆေးရုံ"],
+  ["ธนาคาร", "ထနာခါန်", "ဘဏ်"],
+  ["สถานีรถไฟ", "စထာနီ ရွတ်ဖိုင်", "ရထားဘူတာ"],
+  ["ห้าง", "ဟာင်", "ကုန်တိုက်"],
+  ["วัด", "ဝတ်", "ဘုန်းကြီးကျောင်း"],
+  ["ร้านอาหาร", "ရာန်အာဟာန်", "စားသောက်ဆိုင်"],
+  ["หอพัก", "ဟော်ဖက်", "အဆောင်း/အခန်း"],
+  ["ร้านขายยา", "ရာန်ခိုင်ယာ", "ဆေးဆိုင်"],
+  ["ไปรษณีย์", "ပိုင်စဏီ", "စာတိုက်"],
+  ["สนามบิน", "စနာမ်ဘင်", "လေဆိပ်"]
+];
+const THINGS = [
+  ["ไข่", "ခိုင်", "ကြက်ဥ"],
+  ["ข้าว", "ခါဝ်", "ထမင်း/ဆန်"],
+  ["น้ำ", "နမ်", "ရေ"],
+  ["กาแฟ", "ကာဖဲ", "ကော်ဖီ"],
+  ["เสื้อ", "စူအာ", "အင်္ကျီ"],
+  ["รองเท้า", "ရောင်ထောက်", "ဖိနပ်"],
+  ["โทรศัพท์", "ထိုရစပ်", "ဖုန်း"],
+  ["ยา", "ယာ", "ဆေး"],
+  ["ผลไม้", "ဖွန်လမိုင်", "သစ်သီး"],
+  ["ขนมปัง", "ခနူမ်ပန်", "ပေါင်မုန့်"],
+  ["นม", "နူမ်", "နွားနို့"],
+  ["สบู่", "စဘူ", "ဆပ်ပြာ"]
+];
+
+const FORMULAS = [
+  { id:"want", name:"၁။ ...ချင်တယ် (อยาก)",
+    note:"ผม + อยาก + လုပ်ချင်တာ + အချိန် + ครับ",
+    slots:[
+      { label:"လုပ်ချင်တာ", items:[
+        ["กินข้าว","ကင်ခါဝ်","ထမင်းစား"],["ดื่มน้ำ","ဒူမ်နမ်","ရေသောက်"],
+        ["ไปตลาด","ပိုင်တလတ်","ဈေးသွား"],["ทำงาน","ထမ်ငန်","အလုပ်လုပ်"],
+        ["พักผ่อน","ဖက်ဖောန်","အနားယူ"],["เรียนภาษาไทย","ရီယမ်ဖာဆာထိုင်","ထိုင်းစာသင်"],
+        ["ซื้อไข่","စူးခိုင်","ကြက်ဥဝယ်"],["กลับบ้าน","ကလပ်ဘန်","အိမ်ပြန်"],
+        ["นอน","နောန်","အိပ်"],["อาบน้ำ","အာပ်နမ်","ရေချိုး"],
+        ["โทรหาเพื่อน","ထိုဟာဖွေ့န်","သူငယ်ချင်းစီ ဖုန်းဆက်"],["ดูหนัง","ဒူနင်","ရုပ်ရှင်ကြည့်"]
+      ]},
+      { label:"အချိန် (မထည့်လည်းရ)", items:TIME }
+    ],
+    th:"ผมอยาก{0}{1}ครับ", ph:"ဖုမ် ယာ့က် {0} {1} ခရပ်", my:"ကျွန်တော် {1} {0}ချင်ပါတယ်" },
+  { id:"go", name:"၂။ ...ကို သွားမယ် (จะไป)",
+    note:"ผม + จะไป + နေရာ + အချိန် + ครับ",
+    slots:[
+      { label:"နေရာ", items:PLACES },
+      { label:"အချိန် (မထည့်လည်းရ)", items:TIME }
+    ],
+    th:"ผมจะไป{0}{1}ครับ", ph:"ဖုမ် ကျ့ ပိုင် {0} {1} ခရပ်", my:"ကျွန်တော် {1} {0}ကို သွားမယ်" },
+  { id:"buy", name:"၃။ ...ဝယ်ချင်တယ် / ယူမယ် (เอา)",
+    note:"เอา + ပစ္စည်း + ครับ (ဆိုင်မှာ အသုံးအများဆုံး)",
+    slots:[
+      { label:"ပစ္စည်း", items:THINGS },
+      { label:"ပြောပုံ", items:[
+        ["เอา","အောက်","ယူမယ်"],["อยากซื้อ","ယာ့က် စူး","ဝယ်ချင်တယ်"],["ขอ","ခေါ်","ပေးပါ"]
+      ]}
+    ],
+    th:"{1}{0}ครับ", ph:"{1} {0} ခရပ်", my:"{0} {1}ခင်ဗျာ" },
+  { id:"price", name:"၄။ ဈေးမေးနည်း (เท่าไหร่)",
+    note:"ပစ္စည်း + เท่าไหร่ + ครับ",
+    slots:[
+      { label:"ပစ္စည်း", items:THINGS },
+      { label:"မေးပုံ", items:[
+        ["เท่าไหร่","ထောက်(ဝ်)ရိုင်","ဘယ်လောက်လဲ"],
+        ["ราคาเท่าไหร่","ရာခါ ထောက်(ဝ်)ရိုင်","ဈေးဘယ်လောက်လဲ"]
+      ]}
+    ],
+    th:"{0}{1}ครับ", ph:"{0} {1} ခရပ်", my:"{0} {1} ခင်ဗျာ" },
+  { id:"can", name:"၅။ ...တတ်တယ် / မတတ်ဘူး (ได้ / ไม่ได้)",
+    note:"ผม + ကြိယာ + ได้/ไม่ได้ + ครับ",
+    slots:[
+      { label:"ကြိယာ", items:[
+        ["พูดภาษาไทย","ဖူတ်ဖာဆာထိုင်","ထိုင်းစကားပြော"],
+        ["อ่านภาษาไทย","အာန်ဖာဆာထိုင်","ထိုင်းစာဖတ်"],
+        ["เขียนภาษาไทย","ခီယမ်ဖာဆာထိုင်","ထိုင်းစာရေး"],
+        ["ขับรถ","ခပ်ရွတ်","ကားမောင်း"],
+        ["ว่ายน้ำ","ဝိုင်နမ်","ရေကူး"],
+        ["ทำอาหาร","ထမ်အာဟာန်","ဟင်းချက်"],
+        ["ใช้คอมพิวเตอร์","ချိုင်ခွန်ဖျူတာ","ကွန်ပျူတာသုံး"],
+        ["พูดภาษาอังกฤษ","ဖူတ်ဖာဆာအင်ကရိတ်","အင်္ဂလိပ်စကားပြော"]
+      ]},
+      { label:"တတ်/မတတ်", items:[
+        ["ได้","ဒိုင်","တတ်တယ်"],["ไม่ได้","မိုင်ဒိုင်","မတတ်ဘူး"]
+      ]}
+    ],
+    th:"ผม{0}{1}ครับ", ph:"ဖုမ် {0} {1} ခရပ်", my:"ကျွန်တော် {0}{1}" },
+  { id:"like", name:"၆။ ကြိုက်တယ် / မကြိုက်ဘူး (ชอบ)",
+    note:"ผม + ชอบ/ไม่ชอบ + အရာ + ครับ",
+    slots:[
+      { label:"အရာ", items:[
+        ["อาหารไทย","အာဟာန်ထိုင်","ထိုင်းအစားအစာ"],["กาแฟ","ကာဖဲ","ကော်ဖီ"],
+        ["ฟุตบอล","ဖုတ်ဘောန်","ဘောလုံး"],["หนัง","နင်","ရုပ်ရှင်"],
+        ["เพลง","ဖလေင်","သီချင်း"],["อ่านหนังสือ","အာန်နင်စူး","စာဖတ်တာ"],
+        ["ตื่นเช้า","တူန်ချောက်","မနက်စောစောထတာ"],["อากาศร้อน","အာကာတ်ရောန်","ပူတဲ့ရာသီဥတု"]
+      ]},
+      { label:"ကြိုက်/မကြိုက်", items:[
+        ["ชอบ","ချောပ်","ကြိုက်တယ်"],["ไม่ชอบ","မိုင်ချောပ်","မကြိုက်ဘူး"]
+      ]}
+    ],
+    th:"ผม{1}{0}ครับ", ph:"ဖုမ် {1} {0} ခရပ်", my:"ကျွန်တော် {0} {1}" },
+  { id:"where", name:"၇။ ...ဘယ်မှာလဲ (อยู่ที่ไหน)",
+    note:"နေရာ + อยู่ที่ไหน + ครับ",
+    slots:[
+      { label:"ရှာနေတဲ့နေရာ", items:[
+        ["ห้องน้ำ","ဟောင်နမ်","အိမ်သာ"],["ตลาด","တလတ်","ဈေး"],
+        ["โรงพยาบาล","ရုန်ဖယာဘန်","ဆေးရုံ"],["สถานีตำรวจ","စထာနီတမ်ရွတ်","ရဲစခန်း"],
+        ["ธนาคาร","ထနာခါန်","ဘဏ်"],["ป้ายรถเมล์","ပိုင်ရွတ်မေ","ဘတ်စ်ကားမှတ်တိုင်"],
+        ["ร้านขายยา","ရာန်ခိုင်ယာ","ဆေးဆိုင်"],["ทางออก","ထာင်အောက်","ထွက်ပေါက်"]
+      ]}
+    ],
+    th:"{0}อยู่ที่ไหนครับ", ph:"{0} ယူထိခ်နိုင်င် ခရပ်", my:"{0} ဘယ်မှာလဲ ခင်ဗျာ" },
+  { id:"help", name:"၈။ ကူညီပေးပါ (ช่วย...หน่อย)",
+    note:"ช่วย + လုပ်ပေးရမယ့်ဟာ + หน่อยได้ไหม + ครับ",
+    slots:[
+      { label:"ကူညီရမယ့်ဟာ", items:[
+        ["บอกทาง","ဘောက်ထာင်","လမ်းညွှန်"],["เขียนให้","ခီယမ်ဟိုင်","ရေးပေး"],
+        ["พูดช้าๆ","ဖူတ်ချာချာ","ဖြည်းဖြည်းပြော"],["แปลให้","ပရဲဟိုင်","ဘာသာပြန်ပေး"],
+        ["โทรให้","ထိုဟိုင်","ဖုန်းဆက်ပေး"],["เปิดประตู","ဖူတ်ပရတူ","တံခါးဖွင့်"],
+        ["ถือของ","ထူးခေါင်","ပစ္စည်းကိုင်"],["ถ่ายรูปให้","ထိုင်ရူပ်ဟိုင်","ဓာတ်ပုံရိုက်ပေး"]
+      ]}
+    ],
+    th:"ช่วย{0}หน่อยได้ไหมครับ", ph:"ချူအိုင် {0} နွိုင်ဒိုင်မိုင် ခရပ်", my:"{0}ပေးလို့ ရမလား ခင်ဗျာ" }
+];
+
+const TONES = [
+  ["มา","မာ","ပြေပြေ (mid)\nလာသည်"],
+  ["ม่า","မာ့","နိမ့်ပြေ (low)"],
+  ["ม้า","မား","မြင့် (high)\nမြင်း"],
+  ["หมา","မာ(အာ)","တက် (rising)\nခွေး"],
+  ["ไม่","မိုင်","ကျ (falling)\nမ/မဟုတ်"]
+];
+
+const WEEKS = [
+  "ပတ် ၁ — နှုတ်ဆက်၊ မိတ်ဆက်၊ ဂဏန်း",
+  "ပတ် ၂ — ဈေးဝယ်၊ ဈေးနှုန်း၊ ငွေ",
+  "ပတ် ၃ — အစားအသောက်၊ စားသောက်ဆိုင်",
+  "ပတ် ၄ — သွားလာရေး၊ လမ်းညွှန်",
+  "ပတ် ၅ — အချိန်၊ နေ့၊ ဖုန်း",
+  "ပတ် ၆ — အလုပ်",
+  "ပတ် ၇ — အခန်းငှား၊ နေထိုင်ရေး",
+  "ပတ် ၈ — ကျန်းမာရေး၊ အရေးပေါ်၊ စာရွက်စာတမ်း"
+];
+
+/* lesson: {w:week, t:title, f:formula, n:note, ex:[[th,ph,my]...]} */
+const LESSONS = [
+{w:1,t:"နှုတ်ဆက်ခြင်း နှင့် လေးစားမှု",f:"စကားကြောင်း + ครับ (အမျိုးသား) / ค่ะ (အမျိုးသမီး)",
+ n:"ဆရာက အမျိုးသားမို့ ครับ နဲ့ အဆုံးသတ်ပါ။ ဒီ app ထဲက စာကြောင်းအားလုံး ครับ နဲ့ ရေးထားတယ်။",
+ ex:[["สวัสดีครับ","ဆဝပ်ဒီ ခရပ်","မင်္ဂလာပါ"],
+     ["ขอบคุณมากครับ","ခေါ့ပ်ခွန် မာ့က် ခရပ်","ကျေးဇူး အများကြီး တင်ပါတယ်"],
+     ["ขอโทษครับ","ခေါ်ထို့က် ခရပ်","တောင်းပန်ပါတယ် / ခွင့်ပြုပါ"],
+     ["ไม่เป็นไรครับ","မိုင်ပင်ရိုင် ခရပ်","ကိစ္စမရှိပါဘူး"],
+     ["สบายดีไหมครับ","စဘိုင်ဒီမိုင် ခရပ်","နေကောင်းလား"],
+     ["สบายดีครับ","စဘိုင်ဒီ ခရပ်","နေကောင်းပါတယ်"],
+     ["ลาก่อนครับ","လာကောန် ခရပ်","သွားတော့မယ် (နှုတ်ဆက်)"]]},
+{w:1,t:"ကိုယ့်အကြောင်း မိတ်ဆက်ခြင်း",f:"ผมชื่อ... / ผมมาจาก... / ผมเป็นคน...",
+ n:"ဆရာ သင်ပြီးသား Lesson 01 pattern ပဲ — ဒီမှာ ပြန်နွှေးတာ။",
+ ex:[["ผมชื่อเกียวเกียวครับ","ဖုမ် ချူ ကျော်ကျော် ခရပ်","ကျွန်တော့်နာမည် ကျော်ကျော်ပါ"],
+     ["ผมมาจากเมียนมาครับ","ဖုမ် မာကျာက် မြန်မာ ခရပ်","ကျွန်တော် မြန်မာပြည်က လာတာပါ"],
+     ["ผมเป็นคนเมียนมาครับ","ဖုမ် ပင်ခွန် မြန်မာ ခရပ်","ကျွန်တော် မြန်မာလူမျိုးပါ"],
+     ["ผมขายไข่ครับ","ဖုမ် ခိုင်ခိုင် ခရပ်","ကျွန်တော် ကြက်ဥ ရောင်းပါတယ်"],
+     ["ผมพูดภาษาไทยได้นิดหน่อยครับ","ဖုမ် ဖူတ်ဖာဆာထိုင် ဒိုင်နိူက်နွိုင် ခရပ်","ကျွန်တော် ထိုင်းစကား နည်းနည်း ပြောတတ်ပါတယ်"],
+     ["ผมกำลังเรียนภาษาไทยครับ","ဖုမ် ကမ်လင် ရီယမ်ဖာဆာထိုင် ခရပ်","ကျွန်တော် ထိုင်းစာ သင်နေပါတယ်"],
+     ["ยินดีที่ได้รู้จักครับ","ယင်ဒီ ထိဒိုင်ရူဂျက် ခရပ်","တွေ့ရတာ ဝမ်းသာပါတယ်"]]},
+{w:1,t:"ဂဏန်း ၀–၁၀၀ နှင့် ဈေးမေးခြင်း",f:"ပစ္စည်း + เท่าไหร่ + ครับ",
+ n:"ဂဏန်းတွေကို အရင် အသံနဲ့ ကျက်ပါ။ ဈေးမေးတာ ဆရာ့ Lesson 05 က အတိုင်းပဲ။",
+ ex:[["หนึ่ง สอง สาม สี่ ห้า","နူင် စောင် စာမ် စီ ဟာ","၁ ၂ ၃ ၄ ၅"],
+     ["หก เจ็ด แปด เก้า สิบ","ဟို့က် ကျေတ် ပဲက် ကောက် စိပ်","၆ ၇ ၈ ၉ ၁၀"],
+     ["ยี่สิบ สามสิบ ร้อย","ယီစိပ် စာမ်စိပ် ရောင်","၂၀ ၃၀ ၁၀၀"],
+     ["ไข่หนึ่งฟองเท่าไหร่ครับ","ခိုင် နူင်ဖောင် ထောက်(ဝ်)ရိုင် ခရပ်","ကြက်ဥ တစ်လုံး ဘယ်လောက်လဲ"],
+     ["ไข่ฟองละเท่าไหร่ครับ","ခိုင် ဖောင်လထောက်(ဝ်)ရိုင် ခရပ်","ကြက်ဥ တစ်လုံးချင်း ဘယ်လောက်လဲ"],
+     ["อันนี้เท่าไหร่ครับ","အန်နီး ထောက်(ဝ်)ရိုင် ခရပ်","ဒီဟာ ဘယ်လောက်လဲ"],
+     ["แพงไปครับ","ဖဲန်ပိုင် ခရပ်","ဈေးကြီးလွန်းတယ်"]]},
+{w:2,t:"လိုချင်တာ ပြောခြင်း",f:"เอา... / อยากได้... / ขอ...",
+ n:"ဆိုင်မှာ เอา (ယူမယ်) က အသုံးအများဆုံး။ ဆပွား builder မှာ ပစ္စည်းလဲပြီး လေ့ကျင့်ပါ။",
+ ex:[["เอาอันนี้ครับ","အောက် အန်နီး ခရပ်","ဒီဟာ ယူမယ်"],
+     ["อยากได้น้ำครับ","ယာ့က်ဒိုင် နမ် ခရပ်","ရေ လိုချင်တယ်"],
+     ["ขอน้ำหน่อยครับ","ခေါ်နမ် နွိုင် ခရပ်","ရေ ပေးပါ"],
+     ["มีไข่ไหมครับ","မီခိုင်မိုင် ခရပ်","ကြက်ဥ ရှိလား"],
+     ["ไม่มีครับ","မိုင်မီ ခရပ်","မရှိဘူး"],
+     ["เอาสองอันครับ","အောက် စောင်အန် ခရပ်","နှစ်ခု ယူမယ်"],
+     ["พอแล้วครับ","ဖောလေ့ဝ် ခရပ်","တော်ပြီ / လုံလောက်ပြီ"]]},
+{w:2,t:"ဈေးဆစ်ခြင်း နှင့် ငွေရှင်းခြင်း",f:"ลดได้ไหม + ครับ / จ่ายเงิน...",
+ n:"ဈေးဆစ်တာ ယဉ်ယဉ်ကျေးကျေး ပြုံးပြီး ပြောရင် ရတတ်တယ်။",
+ ex:[["ลดได้ไหมครับ","လို့က်ဒိုင်မိုင် ခရပ်","ဈေးလျှော့ပေးလို့ ရမလား"],
+     ["ลดหน่อยได้ไหมครับ","လို့က်နွိုင်ဒိုင်မိုင် ခရပ်","နည်းနည်း လျှော့ပေးပါ"],
+     ["จ่ายเงินครับ","ကျိုင်ငန် ခရပ်","ငွေ ရှင်းမယ်"],
+     ["จ่ายด้วยเงินสดครับ","ကျိုင်ဒွိုင် ငန်စို့က် ခရပ်","ငွေသားနဲ့ ရှင်းမယ်"],
+     ["โอนได้ไหมครับ","အုန်ဒိုင်မိုင် ခရပ်","လွှဲလို့ ရမလား"],
+     ["ทอนเงินด้วยครับ","ထောန်ငန်ဒွိုင် ခရပ်","အမ်းငွေ ပေးပါ"],
+     ["ใบเสร็จด้วยครับ","ဘိုင်စျေတ်ဒွိုင် ခရပ်","ပြေစာလည်း ပေးပါ"]]},
+{w:2,t:"အရေအတွက် နှင့် အလေးချိန်",f:"ဂဏန်း + ရေတွက်ပုံ (ฟอง/อัน/กิโล)",
+ n:"ကြက်ဥ = ฟอง၊ ပစ္စည်းအများစု = อัน၊ အလေးချိန် = กิโล။",
+ ex:[["ไข่สิบฟองครับ","ခိုင် စိပ်ဖောင် ခရပ်","ကြက်ဥ ၁၀ လုံး"],
+     ["ไข่หนึ่งแผงครับ","ခိုင် နူင်ဖဲန် ခရပ်","ကြက်ဥ တစ်ကတ်"],
+     ["ข้าวหนึ่งกิโลครับ","ခါဝ် နူင်ကီလို ခရပ်","ဆန် တစ်ကီလို"],
+     ["น้ำสองขวดครับ","နမ် စောင်ခွိုတ် ခရပ်","ရေ နှစ်ဘူး"],
+     ["อีกหน่อยครับ","အိက်နွိုင် ခရပ်","နောက်နည်းနည်း ထပ်ပေးပါ"],
+     ["ทั้งหมดเท่าไหร่ครับ","ထန်မို့က် ထောက်(ဝ်)ရိုင် ခရပ်","အားလုံး ဘယ်လောက်ကျလဲ"],
+     ["ครึ่งกิโลครับ","ခရူန်ကီလို ခရပ်","တစ်ကီလိုခွဲ မဟုတ် — ကီလိုဝက်"]]},
+{w:3,t:"စားသောက်ဆိုင်မှာ မှာခြင်း",f:"เอา... + ครับ / ขอเมนู...",
+ n:"မှာတဲ့အခါ เอา + အစားအစာ + ครับ ဆိုရင် လုံလောက်ပြီ။",
+ ex:[["ขอเมนูหน่อยครับ","ခေါ်မီနူ နွိုင် ခရပ်","မီနူး ပေးပါ"],
+     ["เอาข้าวผัดครับ","အောက် ခါဝ်ဖက် ခရပ်","ထမင်းကြော် ယူမယ်"],
+     ["เอาก๋วยเตี๋ยวครับ","အောက် ကွေတီယို ခရပ်","ခေါက်ဆွဲ ယူမယ်"],
+     ["เอาน้ำเปล่าครับ","အောက် နမ်ပလောက် ခရပ်","ရေသန့် ယူမယ်"],
+     ["กินที่นี่ครับ","ကင်ထိနီ ခရပ်","ဒီမှာ စားမယ်"],
+     ["ใส่ถุงกลับบ้านครับ","စိုင်ထူန် ကလပ်ဘန် ခရပ်","အိတ်ထည့် အိမ်သယ်မယ်"],
+     ["เช็คบิลครับ","ချေက်ဘိန် ခရပ်","ဘေလ် ရှင်းမယ်"]]},
+{w:3,t:"အရသာ ပြောခြင်း",f:"ไม่เผ็ด / เผ็ดน้อย / ไม่ใส่...",
+ n:"မြန်မာတွေ အတွက် အရေးကြီးဆုံး — မစပ်အောင် ပြောတတ်ဖို့။",
+ ex:[["ไม่เผ็ดครับ","မိုင်ဖျေတ် ခရပ်","မစပ်ဘူး (မစပ်အောင် လုပ်ပေး)"],
+     ["เผ็ดน้อยครับ","ဖျေတ်နွိုင် ခရပ်","နည်းနည်းပဲ စပ်ပါ"],
+     ["ไม่ใส่น้ำตาลครับ","မိုင်စိုင်နမ်တာန် ခရပ်","သကြား မထည့်နဲ့"],
+     ["อร่อยมากครับ","အရောင်(င်) မာ့က် ခရပ်","အရမ်း အရသာရှိတယ်"],
+     ["หวานไปครับ","ဝါန်ပိုင် ခရပ်","ချိုလွန်းတယ်"],
+     ["เค็มไปครับ","ခင်ပိုင် ခရပ်","ငံလွန်းတယ်"],
+     ["อิ่มแล้วครับ","အိမ်လေ့ဝ် ခရပ်","ဗိုက်ပြည့်ပြီ"]]},
+{w:3,t:"အဖျော်ယမကာ မှာခြင်း",f:"เอา... + เย็น/ร้อน + หวานน้อย",
+ n:"ကော်ဖီ/လက်ဖက်ရည် မှာရင် အချို အဆင့် ပြောရတယ်။",
+ ex:[["เอากาแฟเย็นครับ","အောက် ကာဖဲယင် ခရပ်","ရေခဲကော်ဖီ ယူမယ်"],
+     ["หวานน้อยครับ","ဝါန်နွိုင် ခရပ်","အချို နည်းနည်း"],
+     ["ไม่หวานเลยครับ","မိုင်ဝါန်လေ ခရပ်","လုံးဝ မချိုနဲ့"],
+     ["ชาเย็นครับ","ချာယင် ခရပ်","ရေခဲလက်ဖက်ရည်"],
+     ["น้ำแข็งด้วยครับ","နမ်ခိုင်ဒွိုင် ခရပ်","ရေခဲလည်း ထည့်ပေးပါ"],
+     ["แก้วใหญ่ครับ","ကေ့ဝ်ယိုင် ခရပ်","ခွက်ကြီး"],
+     ["แก้วเล็กครับ","ကေ့ဝ်လေ့က် ခရပ်","ခွက်သေး"]]},
+{w:4,t:"နေရာ မေးခြင်း",f:"...อยู่ที่ไหน + ครับ / ...ไปทางไหน",
+ n:"ဆပွား builder pattern ၇ နဲ့ တွဲလေ့ကျင့်ပါ။",
+ ex:[["ห้องน้ำอยู่ที่ไหนครับ","ဟောင်နမ် ယူထိခ်နိုင်င် ခရပ်","အိမ်သာ ဘယ်မှာလဲ"],
+     ["ตลาดไปทางไหนครับ","တလတ် ပိုင်ထာင်နိုင်င် ခရပ်","ဈေးကို ဘယ်လမ်းက သွားရမလဲ"],
+     ["ไกลไหมครับ","ကလိုင်(င်)မိုင် ခရပ်","ဝေးလား"],
+     ["ใกล้ครับ","ကလိုင့် ခရပ်","နီးပါတယ်"],
+     ["เดินไปได้ไหมครับ","ဒူမ်ပိုင်ဒိုင်မိုင် ခရပ်","လမ်းလျှောက် သွားလို့ ရလား"],
+     ["ตรงไปครับ","တြုန်ပိုင် ခရပ်","တည့်တည့် သွား"],
+     ["เลี้ยวซ้าย เลี้ยวขวา","လီယိုစိုင် လီယိုခွာ","ဘယ်ကွေ့၊ ညာကွေ့"]]},
+{w:4,t:"ကား/ဆိုင်ကယ် စီးခြင်း",f:"ไป... + ครับ / จอดตรงนี้",
+ n:"ဆိုင်ကယ်တက္ကစီ (วิน) မှာ နေရာပြော၊ ဈေးအရင် မေး။",
+ ex:[["ไปตลาดครับ","ပိုင်တလတ် ခရပ်","ဈေးကို သွားမယ်"],
+     ["เท่าไหร่ครับ","ထောက်(ဝ်)ရိုင် ခရပ်","ဘယ်လောက်လဲ"],
+     ["จอดตรงนี้ครับ","ကျော့တ်တြုန်နီး ခရပ်","ဒီမှာ ရပ်ပေးပါ"],
+     ["ช้าๆหน่อยครับ","ချာချာနွိုင် ခရပ်","ဖြည်းဖြည်း မောင်းပေးပါ"],
+     ["รีบครับ","ရိပ်ပ် ခရပ်","အလျင်လိုနေတယ်"],
+     ["รถติดมากครับ","ရွတ်တိတ် မာ့က် ခရပ်","ကား အရမ်း ပိတ်နေတယ်"],
+     ["ถึงแล้วครับ","ထူန်လေ့ဝ် ခရပ်","ရောက်ပြီ"]]},
+{w:4,t:"ဘတ်စ်ကား နှင့် ရထား",f:"รถไป...ไหม / ลงที่...",
+ n:"မှတ်တိုင် မကျော်အောင် ယာဉ်မောင်းကို ကြိုပြောထားပါ။",
+ ex:[["รถคันนี้ไปตลาดไหมครับ","ရွတ်ခန်နီး ပိုင်တလတ်မိုင် ခရပ်","ဒီကား ဈေးကို ရောက်လား"],
+     ["ลงที่ตลาดครับ","လုန်ထိတလတ် ခရပ်","ဈေးမှာ ဆင်းမယ်"],
+     ["บอกผมด้วยนะครับ","ဘောက်ဖုမ်ဒွိုင်နခရပ်","ကျွန်တော့်ကို ပြောပေးပါနော်"],
+     ["ตั๋วหนึ่งใบครับ","တူအိုင် နူင်ဘိုင် ခရပ်","လက်မှတ် တစ်စောင်"],
+     ["รถออกกี่โมงครับ","ရွတ်အောက်ကီမုန် ခရပ်","ကား ဘယ်နှစ်နာရီ ထွက်မလဲ"],
+     ["ใช้เวลานานไหมครับ","ချိုင်ဝေလာနာန်မိုင် ခရပ်","အချိန် ကြာလား"],
+     ["ประมาณหนึ่งชั่วโมงครับ","ပရာမာန် နူင်ချူအိုမုန် ခရပ်","တစ်နာရီလောက် ကြာမယ်"]]},
+{w:5,t:"အချိန် ပြောခြင်း",f:"กี่โมง / ...โมง / ตอน...",
+ n:"ထိုင်းအချိန်ပြောပုံ နည်းနည်း ရှုပ်တယ် — အရင် โมง ပုံစံပဲ သုံးပါ၊ နားလည်ကြတယ်။",
+ ex:[["ตอนนี้กี่โมงครับ","တော်နီး ကီမုန် ခရပ်","အခု ဘယ်နှစ်နာရီ ထိုးပြီလဲ"],
+     ["แปดโมงเช้าครับ","ပဲက်မုန်ချောက် ခရပ်","မနက် ၈ နာရီ"],
+     ["เที่ยงครับ","ထီယန် ခရပ်","နေ့လယ် ၁၂ နာရီ"],
+     ["หกโมงเย็นครับ","ဟို့က်မုန်ယင် ခရပ်","ညနေ ၆ နာရီ"],
+     ["วันนี้วันอะไรครับ","ဝမ်နီး ဝမ်အရိုင် ခရပ်","ဒီနေ့ ဘာနေ့လဲ"],
+     ["พรุ่งนี้เจอกันครับ","ဖရုန်နီး ကျေကန်ခရပ်","မနက်ဖြန် တွေ့ကြမယ်"],
+     ["สายแล้วครับ","စိုင်လေ့ဝ် ခရပ်","နောက်ကျနေပြီ"]]},
+{w:5,t:"ရက်ချိန်း နှင့် အစီအစဉ်",f:"ว่างไหม / เจอกันที่... / ตอน...",
+ n:"ว่าง = အားတယ်။ မအားရင် ไม่ว่าง။",
+ ex:[["พรุ่งนี้ว่างไหมครับ","ဖရုန်နီး ဝါင်မိုင် ခရပ်","မနက်ဖြန် အားလား"],
+     ["ผมไม่ว่างครับ","ဖုမ် မိုင်ဝါင် ခရပ်","ကျွန်တော် မအားဘူး"],
+     ["เจอกันที่ตลาดครับ","ကျေကန် ထိတလတ် ခရပ်","ဈေးမှာ တွေ့ကြမယ်"],
+     ["เจอกันตอนเย็นครับ","ကျေကန် တော်ယင် ခရပ်","ညနေ တွေ့ကြမယ်"],
+     ["รอสักครู่ครับ","ရောစက်ခရူ ခရပ်","ခဏ စောင့်ပါ"],
+     ["อีกห้านาทีครับ","အိက်ဟာနာထီ ခရပ်","နောက် ၅ မိနစ်"],
+     ["เปลี่ยนเวลาได้ไหมครับ","ပလီယမ်ဝေလာဒိုင်မိုင် ခရပ်","အချိန် ပြောင်းလို့ ရမလား"]]},
+{w:5,t:"ဖုန်း ပြောခြင်း",f:"ฮัลโหล / ...อยู่ไหม / โทรกลับ",
+ n:"ဖုန်းမှာ ကိုယ်ဘယ်သူလဲ အရင် ပြောပါ။",
+ ex:[["ฮัลโหล สวัสดีครับ","ဟလို ဆဝပ်ဒီ ခရပ်","ဟလို မင်္ဂလာပါ"],
+     ["ผมเกียวเกียวครับ","ဖုမ် ကျော်ကျော် ခရပ်","ကျွန်တော် ကျော်ကျော်ပါ"],
+     ["คุณ...อยู่ไหมครับ","ခွန်... ယူမိုင် ခရပ်","ခင်ဗျား... ရှိလား"],
+     ["ได้ยินไหมครับ","ဒိုင်ယင်မိုင် ခရပ်","ကြားရလား"],
+     ["สัญญาณไม่ดีครับ","စန်ယာန် မိုင်ဒီ ခရပ်","လိုင်း မကောင်းဘူး"],
+     ["โทรกลับหน่อยครับ","ထိုကလပ်နွိုင် ခရပ်","ပြန်ဆက်ပေးပါ"],
+     ["เบอร์โทรอะไรครับ","ဘော်ထိုအရိုင် ခရပ်","ဖုန်းနံပါတ် ဘယ်လောက်လဲ"]]},
+{w:6,t:"အလုပ်အကြောင်း ပြောခြင်း",f:"ผมทำงานที่... / ผมเป็น...",
+ n:"အင်တာဗျူးမှာ ဒီစာကြောင်းတွေ အရင် လိုတယ်။",
+ ex:[["ผมทำงานที่โรงงานครับ","ဖုမ် ထမ်ငန် ထိရုန်ငန် ခရပ်","ကျွန်တော် စက်ရုံမှာ အလုပ်လုပ်တယ်"],
+     ["ผมกำลังหางานครับ","ဖုမ် ကမ်လင် ဟာငန် ခရပ်","ကျွန်တော် အလုပ် ရှာနေတယ်"],
+     ["มีงานว่างไหมครับ","မီငန်ဝါင်မိုင် ခရပ်","အလုပ်လစ် ရှိလား"],
+     ["ผมทำได้ครับ","ဖုမ် ထမ်ဒိုင် ခရပ်","ကျွန်တော် လုပ်နိုင်ပါတယ်"],
+     ["ผมขยันครับ","ဖုမ် ခယန် ခရပ်","ကျွန်တော် ကြိုးစားပါတယ်"],
+     ["เริ่มงานเมื่อไหร่ครับ","ရိမ်(မ်)ငန် မူအိုရိုင် ခရပ်","အလုပ် ဘယ်တော့ စရမလဲ"],
+     ["มีประสบการณ์ครับ","မီပရစုပ်ကာန် ခရပ်","အတွေ့အကြုံ ရှိပါတယ်"]]},
+{w:6,t:"လစာ နှင့် အလုပ်ချိန် မေးခြင်း",f:"เงินเดือนเท่าไหร่ / วันหยุด...",
+ n:"လက်ခံခင် ဒါတွေ ရှင်းရှင်းလင်းလင်း မေးထားရမယ် — ဆရာ့ စည်းကမ်းအတိုင်းပဲ။",
+ ex:[["เงินเดือนเท่าไหร่ครับ","ငန်ဒူအန် ထောက်(ဝ်)ရိုင် ခရပ်","လစာ ဘယ်လောက်လဲ"],
+     ["ทำงานกี่ชั่วโมงครับ","ထမ်ငန် ကီချူအိုမုန် ခရပ်","တစ်ရက် ဘယ်နှစ်နာရီ လုပ်ရလဲ"],
+     ["วันหยุดวันไหนครับ","ဝမ်ယုတ် ဝမ်နိုင်င် ခရပ်","ပိတ်ရက် ဘယ်နေ့လဲ"],
+     ["มีโอทีไหมครับ","မီအိုထီမိုင် ခရပ်","OT ရှိလား"],
+     ["มีที่พักไหมครับ","မီထိဖက်မိုင် ခရပ်","နေစရာ ပေးလား"],
+     ["จ่ายเงินวันไหนครับ","ကျိုင်ငန် ဝမ်နိုင်င် ခရပ်","လစာ ဘယ်နေ့ ထုတ်ပေးလဲ"],
+     ["ต้องมีเอกสารอะไรครับ","တောင်မီအေကာစာန်အရိုင် ခရပ်","စာရွက်စာတမ်း ဘာတွေ လိုလဲ"]]},
+{w:6,t:"အလုပ်ခွင်မှာ ပြောခြင်း",f:"เข้าใจ / ไม่เข้าใจ / ทำยังไง",
+ n:"နားမလည်ရင် နားမလည်ဘူး ပြောတာ အမှားလုပ်မိတာထက် ကောင်းတယ်။",
+ ex:[["เข้าใจครับ","ခေါက်ကျိုင် ခရပ်","နားလည်ပါတယ်"],
+     ["ไม่เข้าใจครับ","မိုင်ခေါက်ကျိုင် ခရပ်","နားမလည်ဘူး"],
+     ["พูดช้าๆหน่อยครับ","ဖူတ်ချာချာနွိုင် ခရပ်","ဖြည်းဖြည်း ပြောပေးပါ"],
+     ["ทำยังไงครับ","ထမ်ယင်ငိုင် ခရပ်","ဘယ်လို လုပ်ရမလဲ"],
+     ["สอนผมหน่อยครับ","စောန်ဖုမ်နွိုင် ခရပ်","ကျွန်တော့်ကို သင်ပေးပါ"],
+     ["เสร็จแล้วครับ","စျေတ်လေ့ဝ် ခရပ်","ပြီးပြီ"],
+     ["ขอพักหน่อยครับ","ခေါ်ဖက်နွိုင် ခရပ်","ခဏ နားပါရစေ"]]},
+{w:7,t:"အခန်း ရှာခြင်း ငှားခြင်း",f:"มีห้องว่างไหม / ค่าเช่าเท่าไหร่",
+ n:"ငှားခင် ရေ/မီး ဈေး သပ်သပ် မေးပါ — အဲ့ဒီမှာ ဈေးတက်တတ်တယ်။",
+ ex:[["มีห้องว่างไหมครับ","မီဟောင်ဝါင်မိုင် ခရပ်","အခန်းလစ် ရှိလား"],
+     ["ค่าเช่าเดือนละเท่าไหร่ครับ","ခါချောက် ဒူအန်လထောက်(ဝ်)ရိုင် ခရပ်","တစ်လ ငှားခ ဘယ်လောက်လဲ"],
+     ["ค่าน้ำค่าไฟเท่าไหร่ครับ","ခါနမ်ခါဖိုင် ထောက်(ဝ်)ရိုင် ခရပ်","ရေခ မီးခ ဘယ်လောက်လဲ"],
+     ["มัดจำเท่าไหร่ครับ","မတ်ကျာမ် ထောက်(ဝ်)ရိုင် ခရပ်","စပေါ် ဘယ်လောက်လဲ"],
+     ["ดูห้องได้ไหมครับ","ဒူဟောင်ဒိုင်မိုင် ခရပ်","အခန်း ကြည့်လို့ ရမလား"],
+     ["อยู่กี่คนครับ","ယူကီခွန် ခရပ်","လူ ဘယ်နှစ်ယောက် နေမလဲ"],
+     ["ผมเอาห้องนี้ครับ","ဖုမ် အောက်ဟောင်နီး ခရပ်","ဒီအခန်း ယူမယ်"]]},
+{w:7,t:"အခန်း ပြဿနာ ပြောခြင်း",f:"...เสีย / น้ำไม่ไหล / ซ่อมให้หน่อย",
+ n:"เสีย = ပျက်တယ်။ ဘာပျက်ပျက် ဒီ pattern နဲ့ ပြောလို့ရတယ်။",
+ ex:[["น้ำไม่ไหลครับ","နမ် မိုင်လိုင် ခရပ်","ရေ မလာဘူး"],
+     ["ไฟดับครับ","ဖိုင် ဒပ် ခရပ်","မီး ပျက်နေတယ်"],
+     ["พัดลมเสียครับ","ဖက်လူမ် စီယာ ခရပ်","ပန်ကာ ပျက်နေတယ်"],
+     ["แอร์ไม่เย็นครับ","အဲ မိုင်ယင် ခရပ်","အဲကွန်း မအေးဘူး"],
+     ["ซ่อมให้หน่อยครับ","စောမ်ဟိုင်နွိုင် ခရပ်","ပြင်ပေးပါ"],
+     ["กุญแจหายครับ","ကွန်းကျေ ဟိုင် ခရပ်","သော့ ပျောက်သွားတယ်"],
+     ["เสียงดังมากครับ","စီယန်ဒင် မာ့က် ခရပ်","အသံ အရမ်း ဆူတယ်"]]},
+{w:7,t:"အိမ်နီးချင်း နှင့် နေ့စဉ်",f:"อยู่ที่นี่ / ใกล้... / สะดวก",
+ n:"နေတဲ့နေရာ ပြောတတ်ရင် လမ်းမေးရတာ လွယ်တယ်။",
+ ex:[["ผมอยู่ที่นี่ครับ","ဖုမ် ယူထိနီ ခရပ်","ကျွန်တော် ဒီမှာ နေတယ်"],
+     ["ใกล้ตลาดครับ","ကလိုင့် တလတ် ခရပ်","ဈေးနဲ့ နီးတယ်"],
+     ["สะดวกมากครับ","စဒူအိုက် မာ့က် ခရပ်","အရမ်း အဆင်ပြေတယ်"],
+     ["เงียบดีครับ","ငိယာပ် ဒီ ခရပ်","တိတ်ဆိတ်ပြီး ကောင်းတယ်"],
+     ["เพื่อนบ้านใจดีครับ","ဖွေ့န်ဘန် ကျိုင်ဒီ ခရပ်","အိမ်နီးချင်း သဘောကောင်းတယ်"],
+     ["ทิ้งขยะที่ไหนครับ","ထင်ခယ ထိခ်နိုင်င် ခရပ်","အမှိုက် ဘယ်မှာ ပစ်ရမလဲ"],
+     ["ซักผ้าที่ไหนครับ","စက်ဖာ ထိခ်နိုင်င် ခရပ်","အဝတ် ဘယ်မှာ လျှော်ရမလဲ"]]},
+{w:8,t:"နေမကောင်းတာ ပြောခြင်း",f:"ผมปวด... / ผมไม่สบาย",
+ n:"ปวด + ခန္ဓာကိုယ် အစိတ်အပိုင်း = ...နာတယ်။ ဆပွားနဲ့ ပွားပြောလို့ရတယ်။",
+ ex:[["ผมไม่สบายครับ","ဖုမ် မိုင်စဘိုင် ခရပ်","ကျွန်တော် နေမကောင်းဘူး"],
+     ["ผมปวดหัวครับ","ဖုမ် ပွိုတ်ဟူအာ ခရပ်","ခေါင်း ကိုက်တယ်"],
+     ["ผมปวดท้องครับ","ဖုမ် ပွိုတ်ထောင် ခရပ်","ဗိုက် နာတယ်"],
+     ["ผมเป็นไข้ครับ","ဖုမ် ပင်ခိုင် ခရပ်","ဖျားနေတယ်"],
+     ["ผมไอมากครับ","ဖုမ် အိုင်မာ့က် ခရပ်","ချောင်း အရမ်း ဆိုးတယ်"],
+     ["ไปโรงพยาบาลครับ","ပိုင်ရုန်ဖယာဘန် ခရပ်","ဆေးရုံ သွားမယ်"],
+     ["ขอยาแก้ปวดครับ","ခေါ်ယာကေ့ပွိုတ် ခရပ်","အကိုက်အခဲ ပျောက်ဆေး ပေးပါ"]]},
+{w:8,t:"အရေးပေါ် အခြေအနေ",f:"ช่วยด้วย! / เรียก...ให้หน่อย",
+ n:"အရေးပေါ် စာကြောင်းတွေ အလွတ် ရအောင် ကျက်ထားပါ။",
+ ex:[["ช่วยด้วยครับ!","ချူအိုင်ဒွိုင် ခရပ်","ကူညီကြပါ!"],
+     ["เรียกตำรวจให้หน่อยครับ","ရီယက်တမ်ရွတ်ဟိုင်နွိုင် ခရပ်","ရဲ ခေါ်ပေးပါ"],
+     ["เรียกรถพยาบาลครับ","ရီယက်ရွတ်ဖယာဘန် ခရပ်","လူနာတင်ကား ခေါ်ပေးပါ"],
+     ["เกิดอุบัติเหตุครับ","ကျိုတ်အုဘတ်တိဟေ့က် ခရပ်","မတော်တဆမှု ဖြစ်တယ်"],
+     ["ของหายครับ","ခေါင်ဟိုင် ခရပ်","ပစ္စည်း ပျောက်သွားတယ်"],
+     ["ผมหลงทางครับ","ဖုမ် လုန်ထာင် ခရပ်","လမ်း ပျောက်နေတယ်"],
+     ["โทรหาคนนี้ให้หน่อยครับ","ထိုဟာခွန့်နီးဟိုင်နွိုင် ခရပ်","ဒီလူစီ ဖုန်းဆက်ပေးပါ"]]},
+{w:8,t:"စာရွက်စာတမ်း နှင့် ရုံးကိစ္စ",f:"เอกสาร / พาสปอร์ต / วีซ่า",
+ n:"စာရွက်စာတမ်း ကိစ္စမှာ မသိရင် မေးပါ၊ လက်မှတ် မထိုးခင် နားလည်အောင် လုပ်ပါ။",
+ ex:[["นี่พาสปอร์ตผมครับ","နီ ဖာစ့်ပို့က် ဖုမ် ခရပ်","ဒါ ကျွန်တော့် ပတ်စပို့ပါ"],
+     ["เอกสารครบไหมครับ","အေကာစာန် ခရုပ်မိုင် ခရပ်","စာရွက်စာတမ်း စုံလား"],
+     ["ต้องใช้อะไรบ้างครับ","တောင်ချိုင်အရိုင်ဘန် ခရပ်","ဘာတွေ လိုအပ်လဲ"],
+     ["เซ็นตรงไหนครับ","စိန်တြုန်နိုင်င် ခရပ်","ဘယ်မှာ လက်မှတ်ထိုးရမလဲ"],
+     ["สำเนาหนึ่งใบครับ","စမ်နောင် နူင်ဘိုင် ခရပ်","မိတ္တူ တစ်စောင်"],
+     ["วีซ่าหมดเมื่อไหร่ครับ","ဝီဆာ မို့က်မူအိုရိုင် ခရပ်","ဗီဇာ ဘယ်တော့ ကုန်မလဲ"],
+     ["ผมไม่เข้าใจเอกสารนี้ครับ","ဖုမ် မိုင်ခေါက်ကျိုင် အေကာစာန်နီး ခရပ်","ဒီစာရွက်ကို နားမလည်ဘူး"]]}
+];
+
+/* ============ STATE ============ */
+const KEY = "thai-sapwa-v2";
+let state = { done:{}, cards:{}, streak:0, lastDay:"", rate:0.85 };
+try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function todayStr(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(n){ const d = new Date(); d.setDate(d.getDate()+n); return todayStr(d); }
+function touchStreak(){
+  const t = todayStr();
+  if (state.lastDay === t) return;
+  state.streak = (state.lastDay === addDays(-1)) ? state.streak + 1 : 1;
+  state.lastDay = t; save(); renderHeader();
+}
+
+/* ============ TTS ============ */
+let thaiVoice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  thaiVoice = vs.find(v => v.lang && v.lang.toLowerCase().startsWith("th")) || null;
+}
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if (!("speechSynthesis" in window)){ toast("ဒီဖုန်းမှာ အသံစနစ် မရပါ"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "th-TH"; u.rate = state.rate;
+  if (thaiVoice) u.voice = thaiVoice;
+  speechSynthesis.speak(u);
+}
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("show"), 2400);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ============ SRS ============ */
+function addCard(th, ph, my){
+  if (!state.cards[th]) state.cards[th] = { th, ph, my, due: todayStr(), iv: 0 };
+}
+function dueCards(){
+  const t = todayStr();
+  return Object.values(state.cards).filter(c => c.due <= t);
+}
+function gradeCard(card, g){
+  if (g === "again"){ card.iv = 0; card.due = todayStr(); }
+  else if (g === "hard"){ card.iv = Math.max(1, card.iv); card.due = addDays(card.iv); }
+  else { card.iv = card.iv === 0 ? 1 : Math.min(30, Math.round(card.iv * 2.2)); card.due = addDays(card.iv); }
+  save(); touchStreak(); renderHeader();
+}
+
+/* ============ NAV ============ */
+function show(screen){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-"+screen).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.screen === screen));
+  window.scrollTo(0,0);
+  if (screen === "today") renderToday();
+  if (screen === "lessons") renderLessons();
+  if (screen === "review") renderReview();
+}
+document.querySelectorAll("nav button").forEach(b =>
+  b.addEventListener("click", () => show(b.dataset.screen)));
+
+function renderHeader(){
+  document.getElementById("header-stats").textContent = "🔥 " + state.streak + " ရက်";
+  const n = dueCards().length, dot = document.getElementById("review-dot");
+  dot.style.display = n ? "inline-block" : "none";
+  dot.textContent = n;
+}
+
+/* ============ TODAY ============ */
+function nextLessonIdx(){
+  for (let i = 0; i < LESSONS.length; i++) if (!state.done[i]) return i;
+  return -1;
+}
+function renderToday(){
+  const doneCount = Object.keys(state.done).length;
+  const pct = Math.round(doneCount / LESSONS.length * 100);
+  document.getElementById("overall-bar").style.width = pct + "%";
+  document.getElementById("overall-label").textContent =
+    "သင်ခန်းစာ " + doneCount + " / " + LESSONS.length + " ပြီးပြီ (" + pct + "%)";
+  const due = dueCards().length, nx = nextLessonIdx();
+  document.getElementById("today-sub").textContent =
+    due > 0 ? "ပြန်နွှေးရန် " + due + " ကြောင်း ရှိတယ် — အရင် ရှင်းပါ။"
+            : "ပြန်နွှေးရန် မရှိသေးဘူး — သင်ခန်းစာ အသစ် စလို့ရပြီ။";
+  let html = "<h3>ဒီနေ့ အစီအစဉ်</h3>";
+  if (due > 0) html += '<button class="big-btn" onclick="show(\'review\')">🔁 ပြန်နွှေး ' + due + ' ကြောင်း အရင် လုပ်မယ်</button>';
+  if (nx >= 0){
+    html += '<button class="' + (due>0 ? "ghost-btn" : "big-btn") + '" onclick="openLesson(' + nx + ')">' +
+      "📚 သင်ခန်းစာ " + (nx+1) + " — " + esc(LESSONS[nx].t) + "</button>";
+  } else {
+    html += '<p class="muted">သင်ခန်းစာ အားလုံး ပြီးပြီ 🎉 ဆပွား builder နဲ့ ဆက်လေ့ကျင့်ပြီး ပြန်နွှေး နေ့တိုင်း လုပ်ပါ။</p>';
+  }
+  html += '<button class="ghost-btn" onclick="show(\'builder\')">🧩 ဆပွား — စာကြောင်း ကိုယ်တိုင် တည်ဆောက်မယ်</button>';
+  document.getElementById("today-plan").innerHTML = html;
+  const tg = document.getElementById("tone-grid");
+  tg.innerHTML = TONES.map(t =>
+    '<div class="tone-cell" onclick="speak(\'' + t[0] + '\')"><div class="th thai">' + t[0] +
+    '</div><div class="lb">' + esc(t[1]) + "<br>" + esc(t[2]).replace(/\n/g,"<br>") + "</div></div>").join("");
+}
+
+/* ============ LESSONS ============ */
+function renderLessons(){
+  document.getElementById("lesson-detail-wrap").style.display = "none";
+  const wrap = document.getElementById("lesson-list-wrap");
+  wrap.style.display = "block";
+  let html = "<h2>သင်ခန်းစာများ — ၈ ပတ်</h2>" +
+    '<p class="muted">တစ်ရက် တစ်ခု၊ အစဉ်လိုက် သွားပါ။ ပြီးတဲ့ သင်ခန်းစာက စာကြောင်းတွေ ပြန်နွှေးစာရင်းထဲ အလိုအလျောက် ဝင်သွားမယ်။</p>';
+  let curWeek = 0;
+  LESSONS.forEach((l, i) => {
+    if (l.w !== curWeek){ curWeek = l.w; html += '<div class="week-title">' + esc(WEEKS[l.w-1]) + "</div>"; }
+    const done = !!state.done[i];
+    html += '<button class="lesson-item' + (done ? " done" : "") + '" onclick="openLesson(' + i + ')">' +
+      '<span class="num">' + (done ? "✓" : (i+1)) + '</span><span class="grow">' +
+      '<span class="t">' + esc(l.t) + '</span><br><span class="s thai">' + esc(l.f) + "</span></span>" +
+      (done ? '<span class="pill done">ပြီး</span>' : "") + "</button>";
+  });
+  wrap.innerHTML = html;
+}
+function sentRow(s){
+  return '<div class="sent"><button class="play" onclick="speak(\'' +
+    s[0].replace(/'/g,"\\'") + '\')">🔊</button><div class="grow">' +
+    '<div class="th thai">' + esc(s[0]) + '</div><div class="ph">' + esc(s[1]) +
+    '</div><div class="my">' + esc(s[2]) + "</div></div></div>";
+}
+function openLesson(i){
+  show("lessons");
+  document.getElementById("lesson-list-wrap").style.display = "none";
+  const wrap = document.getElementById("lesson-detail-wrap");
+  wrap.style.display = "block";
+  const l = LESSONS[i], done = !!state.done[i];
+  wrap.innerHTML =
+    '<button class="back" onclick="renderLessons()">← သင်ခန်းစာစာရင်း</button>' +
+    '<div class="card"><span class="pill">' + esc(WEEKS[l.w-1]) + "</span>" +
+    "<h2 style='margin-top:8px'>သင်ခန်းစာ " + (i+1) + " — " + esc(l.t) + "</h2>" +
+    '<div class="formula thai">' + esc(l.f) + "</div>" +
+    '<p class="muted">' + esc(l.n) + "</p>" +
+    '<div class="row"><span class="muted">အသံနှုန်း</span><span class="speed-row">' +
+    [0.65,0.85,1.0].map(r =>
+      '<button data-rate="' + r + '" class="' + (state.rate===r?"sel":"") +
+      '" onclick="setRate(' + r + ',this)">' + (r===0.65?"နှေး":r===0.85?"ပုံမှန်":"မြန်") + "</button>").join("") +
+    "</span></div></div>" +
+    '<div class="card"><h3>နားထောင် → လိုက်ပြော (တစ်ကြောင်းချင်း ၃ ကြိမ်စီ)</h3>' +
+    l.ex.map(sentRow).join("") + "</div>" +
+    '<div class="card"><h3>ကိုယ်တိုင် စမ်းပြော</h3>' +
+    '<p class="muted">မြန်မာအဓိပ္ပာယ်ကို ကြည့်ပြီး ထိုင်းလို အသံကျယ်ကျယ် အရင် ပြောကြည့်ပါ။ ပြီးမှ အဖြေ ဖွင့်စစ်ပါ။</p>' +
+    '<div id="drill-box"></div></div>' +
+    (done
+      ? '<button class="ghost-btn" onclick="completeLesson(' + i + ')">✓ ပြီးပြီးသား — ပြန်နွှေးစာရင်း ထပ်ထည့်မယ်</button>'
+      : '<button class="big-btn" onclick="completeLesson(' + i + ')">✓ လေ့ကျင့်ပြီးပြီ — ပြန်နွှေးစာရင်းထဲ ထည့်မယ်</button>');
+  renderDrill(l);
+  window.scrollTo(0,0);
+}
+function setRate(r, btn){
+  state.rate = r; save();
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("sel", b === btn));
+}
+let drillIdx = 0, drillLesson = null;
+function renderDrill(l){
+  drillLesson = l; drillIdx = 0; showDrill(false);
+}
+function showDrill(reveal){
+  const s = drillLesson.ex[drillIdx];
+  document.getElementById("drill-box").innerHTML =
+    '<div class="flash" style="padding:14px 4px"><div class="muted">' + (drillIdx+1) + " / " + drillLesson.ex.length + "</div>" +
+    '<div class="prompt">' + esc(s[2]) + "</div>" +
+    (reveal
+      ? '<div class="answer-th thai">' + esc(s[0]) + '</div><div class="answer-ph">' + esc(s[1]) + "</div>" +
+        '<div class="grade-row"><button class="grade hard" onclick="speak(\'' + s[0].replace(/'/g,"\\'") + '\')">🔊 နားထောင်</button>' +
+        '<button class="grade good" onclick="nextDrill()">နောက်တစ်ကြောင်း →</button></div>'
+      : '<button class="big-btn" style="margin-top:14px" onclick="showDrill(true)">ပြောပြီးပြီ — အဖြေ ကြည့်မယ်</button>') +
+    "</div>";
+}
+function nextDrill(){
+  drillIdx = (drillIdx + 1) % drillLesson.ex.length;
+  showDrill(false);
+}
+function completeLesson(i){
+  state.done[i] = true;
+  LESSONS[i].ex.forEach(s => addCard(s[0], s[1], s[2]));
+  save(); touchStreak(); renderHeader();
+  toast("သင်ခန်းစာ " + (i+1) + " ပြီးပြီ 🎉 စာကြောင်း " + LESSONS[i].ex.length + " ကြောင်း ပြန်နွှေးစာရင်း ဝင်သွားပြီ");
+  renderLessons();
+}
+
+/* ============ BUILDER ============ */
+let curFormula = 0, curSel = [];
+function initBuilder(){
+  const sel = document.getElementById("formula-select");
+  sel.innerHTML = FORMULAS.map((f,i) => '<option value="' + i + '">' + esc(f.name) + "</option>").join("");
+  sel.addEventListener("change", () => { curFormula = +sel.value; curSel = FORMULAS[curFormula].slots.map(()=>0); renderBuilder(); });
+  curSel = FORMULAS[0].slots.map(()=>0);
+  renderBuilder();
+  document.getElementById("built-play").addEventListener("click", () => speak(builtSentence()[0]));
+  document.getElementById("built-save").addEventListener("click", () => {
+    const s = builtSentence(); addCard(s[0], s[1], s[2]); save(); renderHeader();
+    toast("ပြန်နွှေးစာရင်းထဲ ထည့်ပြီးပြီ ⭐");
+  });
+}
+function builtSentence(){
+  const f = FORMULAS[curFormula];
+  const parts = f.slots.map((slot,i) => slot.items[curSel[i]]);
+  const fill = (tpl, k) => tpl.replace(/\{(\d)\}/g, (m,n) => parts[+n][k]).replace(/\s+/g," ").trim();
+  return [fill(f.th,0), fill(f.ph,1), fill(f.my,2)];
+}
+function renderBuilder(){
+  const f = FORMULAS[curFormula];
+  let html = '<p class="muted" style="margin:10px 0 0">' + esc(f.note) + "</p>";
+  f.slots.forEach((slot, si) => {
+    html += '<div class="slot-label">' + esc(slot.label) + '</div><div class="chips">';
+    slot.items.forEach((item, ii) => {
+      html += '<button class="chip' + (curSel[si]===ii ? " sel" : "") +
+        '" onclick="pickSlot(' + si + "," + ii + ')"><span class="thai">' +
+        esc(item[0] || "—") + "</span><small>" + esc(item[2]) + "</small></button>";
+    });
+    html += "</div>";
+  });
+  document.getElementById("builder-slots").innerHTML = html;
+  const s = builtSentence();
+  document.getElementById("built-th").textContent = s[0];
+  document.getElementById("built-ph").textContent = s[1];
+  document.getElementById("built-my").textContent = s[2];
+  const cap = f.slots.reduce((a,slot) => a * slot.items.length, 1);
+  document.getElementById("built-capacity").textContent =
+    "ဒီ pattern တစ်ခုတည်းနဲ့ စာကြောင်း " + cap + " ကြောင်း တည်ဆောက်နိုင်တယ်";
+}
+function pickSlot(si, ii){ curSel[si] = ii; renderBuilder(); }
+
+/* ============ REVIEW ============ */
+let reviewQueue = [], reviewPos = 0;
+function renderReview(){
+  reviewQueue = dueCards().sort(() => Math.random() - 0.5);
+  reviewPos = 0;
+  const wrap = document.getElementById("review-wrap");
+  if (!reviewQueue.length){
+    const total = Object.keys(state.cards).length;
+    wrap.innerHTML = '<div class="card flash"><div style="font-size:44px">🎉</div>' +
+      "<h2>ဒီနေ့ ပြန်နွှေးရန် မရှိတော့ဘူး</h2>" +
+      '<p class="muted">ပြန်နွှေးစာရင်းထဲမှာ စာကြောင်း ' + total + " ကြောင်း ရှိတယ်။<br>" +
+      "သင်ခန်းစာ အသစ် လုပ်ရင် စာကြောင်း အသစ်တွေ ထပ်ဝင်လာမယ်။</p>" +
+      '<button class="big-btn" onclick="show(\'lessons\')">📚 သင်ခန်းစာ သွားမယ်</button></div>';
+    return;
+  }
+  showReviewCard(false);
+}
+function showReviewCard(reveal){
+  const wrap = document.getElementById("review-wrap");
+  if (reviewPos >= reviewQueue.length){
+    wrap.innerHTML = '<div class="card flash"><div style="font-size:44px">✅</div>' +
+      "<h2>ပြန်နွှေး ပြီးပြီ!</h2>" +
+      '<p class="muted">နေ့တိုင်း ဒီလို ရှင်းသွားရင် စာကြောင်းတွေ မမေ့တော့ဘူး။</p>' +
+      '<button class="big-btn" onclick="show(\'today\')">🏠 ဒီနေ့ စာမျက်နှာ</button></div>';
+    renderHeader();
+    return;
+  }
+  const c = reviewQueue[reviewPos];
+  wrap.innerHTML = '<div class="card flash">' +
+    '<div class="muted">ပြန်နွှေး ' + (reviewPos+1) + " / " + reviewQueue.length + " — ထိုင်းလို အသံကျယ်ကျယ် ပြောကြည့်ပါ</div>" +
+    '<div class="prompt" style="margin-top:10px">' + esc(c.my) + "</div>" +
+    (reveal
+      ? '<div class="answer-th thai">' + esc(c.th) + '</div><div class="answer-ph">' + esc(c.ph) + "</div>" +
+        '<button class="ghost-btn" onclick="speak(\'' + c.th.replace(/'/g,"\\'") + '\')">🔊 နားထောင်ပြီး လိုက်ပြော</button>' +
+        '<div class="grade-row">' +
+        '<button class="grade again" onclick="doGrade(\'again\')">မေ့နေတယ်</button>' +
+        '<button class="grade hard" onclick="doGrade(\'hard\')">ခက်ခက်ခဲခဲ</button>' +
+        '<button class="grade good" onclick="doGrade(\'good\')">ရတယ် ✓</button></div>'
+      : '<button class="big-btn" style="margin-top:16px" onclick="showReviewCard(true)">ပြောပြီးပြီ — အဖြေ ကြည့်မယ်</button>') +
+    "</div>";
+}
+function doGrade(g){
+  const c = reviewQueue[reviewPos];
+  gradeCard(c, g);
+  if (g === "again") reviewQueue.push(c);
+  reviewPos++;
+  showReviewCard(false);
+}
+
+/* ============ INIT ============ */
+initBuilder();
+renderHeader();
+show("today");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
