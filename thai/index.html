@@ -116,12 +116,51 @@
   .tone-cell .lb{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35;}
   .back{background:none;border:none;color:var(--accent);font-size:15px;font-weight:700;
     cursor:pointer;padding:0 0 10px;font-family:inherit;}
+  [data-theme="dark"]{
+    --bg:#1c1917; --card:#292524; --ink:#f5f5f4; --muted:#a8a29e;
+    --line:#44403c; --accent:#f59e0b; --accent-soft:#451a03;
+    --green:#4ade80; --green-soft:#052e16; --red:#f87171; --red-soft:#450a0a;
+  }
+  [data-theme="dark"] header{background:rgba(28,25,23,.96);}
+  [data-theme="dark"] nav{background:#292524;}
+  [data-theme="dark"] .chip,[data-theme="dark"] select,[data-theme="dark"] .ghost-btn,
+  [data-theme="dark"] .tone-cell,[data-theme="dark"] .speed-row button{background:#292524;color:var(--ink);}
+  [data-theme="dark"] .sent{border-bottom-color:#3a3532;}
+  [data-theme="dark"] .progress{background:#44403c;}
+  [data-theme="dark"] .lesson-item .num{background:#44403c;}
+  .theme-btn{background:none;border:1px solid var(--line);border-radius:999px;
+    width:34px;height:34px;font-size:15px;cursor:pointer;margin-left:8px;}
+  .menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:15px;margin-bottom:8px;cursor:pointer;font-family:inherit;color:var(--ink);}
+  .menu-item .ico{font-size:24px;}
+  .menu-item .t{font-size:15px;font-weight:700;}
+  .menu-item .s{font-size:13px;color:var(--muted);}
+  .opt{display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;
+    border:1px solid var(--line);border-radius:12px;background:var(--card);
+    font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink);}
+  .opt.correct{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700;}
+  .opt.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:700;}
+  .mic-btn{width:84px;height:84px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--accent);color:#fff;font-size:36px;margin:14px auto;display:block;}
+  .mic-btn.listening{background:var(--red);animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(185,28,28,.4)}70%{box-shadow:0 0 0 18px rgba(185,28,28,0)}100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}}
+  .chat-line{max-width:85%;padding:11px 14px;border-radius:16px;margin-bottom:9px;line-height:1.5;}
+  .chat-line.them{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px;}
+  .chat-line.me{background:var(--accent-soft);margin-left:auto;border-bottom-right-radius:4px;}
+  .chat-line .th{font-size:18px;font-weight:600;}
+  .chat-line .ph{font-size:13px;color:var(--accent);}
+  .chat-line .my{font-size:13px;color:var(--muted);}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .stat-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;}
+  .stat-box .n{font-size:26px;font-weight:800;color:var(--accent);}
+  .stat-box .l{font-size:12px;color:var(--muted);margin-top:2px;}
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><span class="badge thai">ไท</span> Thai ဆပွား</div>
-  <div class="stats" id="header-stats">🔥 0 ရက်</div>
+  <div class="row"><div class="stats" id="header-stats">🔥 0 ရက်</div><button class="theme-btn" id="theme-btn" onclick="toggleTheme()">🌙</button></div>
 </header>
 
 <main>
@@ -177,12 +216,16 @@
   <section class="screen" id="screen-review">
     <div id="review-wrap"></div>
   </section>
+  <section class="screen" id="screen-practice">
+    <div id="practice-wrap"></div>
+  </section>
 </main>
 
 <nav>
   <button data-screen="today" class="active"><span class="ico">🏠</span>ဒီနေ့</button>
   <button data-screen="lessons"><span class="ico">📚</span>သင်ခန်းစာ</button>
   <button data-screen="builder"><span class="ico">🧩</span>ဆပွား</button>
+  <button data-screen="practice"><span class="ico">🎯</span>လေ့ကျင့်</button>
   <button data-screen="review"><span class="ico">🔁</span>ပြန်နွှေး<span class="dot" id="review-dot" style="display:none">0</span></button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -565,6 +608,47 @@ const LESSONS = [
      ["ผมไม่เข้าใจเอกสารนี้ครับ","ဖုမ် မိုင်ခေါက်ကျိုင် အေကာစာန်နီး ခရပ်","ဒီစာရွက်ကို နားမလည်ဘူး"]]}
 ];
 
+
+/* Roleplay: lines [who: "them"|"me", th, ph, my] */
+const ROLEPLAYS = [
+ { t:"ဈေးမှာ ကြက်ဥ ဝယ်ခြင်း", s:"ဆိုင်ရှင်နဲ့ ဈေးမေး၊ ဈေးဆစ်", lines:[
+   ["them","สวัสดีครับ เอาอะไรดีครับ","ဆဝပ်ဒီ ခရပ် အောက်အရိုင်ဒီ ခရပ်","မင်္ဂလာပါ ဘာယူမလဲ"],
+   ["me","สวัสดีครับ มีไข่ไหมครับ","ဆဝပ်ဒီ ခရပ် မီခိုင်မိုင် ခရပ်","မင်္ဂလာပါ ကြက်ဥ ရှိလား"],
+   ["them","มีครับ เอากี่ฟองครับ","မီ ခရပ် အောက်ကီဖောင် ခရပ်","ရှိတယ် ဘယ်နှစ်လုံး ယူမလဲ"],
+   ["me","ไข่ฟองละเท่าไหร่ครับ","ခိုင် ဖောင်လထောက်(ဝ်)ရိုင် ခရပ်","ကြက်ဥ တစ်လုံး ဘယ်လောက်လဲ"],
+   ["them","ฟองละห้าบาทครับ","ဖောင်လဟာဘာတ် ခရပ်","တစ်လုံး ၅ ဘတ်"],
+   ["me","เอาสิบฟองครับ ลดหน่อยได้ไหมครับ","အောက် စိပ်ဖောင် ခရပ် လို့က်နွိုင်ဒိုင်မိုင် ခရပ်","၁၀ လုံး ယူမယ် နည်းနည်း လျှော့ပေးလို့ ရမလား"],
+   ["them","ได้ครับ สี่สิบห้าบาทครับ","ဒိုင် ခရပ် စီစိပ်ဟာဘာတ် ခရပ်","ရတယ် ၄၅ ဘတ်"],
+   ["me","ขอบคุณมากครับ","ခေါ့ပ်ခွန် မာ့က် ခရပ်","ကျေးဇူး အများကြီး တင်ပါတယ်"]]},
+ { t:"စားသောက်ဆိုင်မှာ မှာခြင်း", s:"မီနူး တောင်း၊ မှာ၊ ဘေလ်ရှင်း", lines:[
+   ["them","สวัสดีครับ กินอะไรดีครับ","ဆဝပ်ဒီ ခရပ် ကင်အရိုင်ဒီ ခရပ်","မင်္ဂလာပါ ဘာစားမလဲ"],
+   ["me","ขอเมนูหน่อยครับ","ခေါ်မီနူ နွိုင် ခရပ်","မီနူး ပေးပါ"],
+   ["me","เอาข้าวผัดครับ ไม่เผ็ดครับ","အောက် ခါဝ်ဖက် ခရပ် မိုင်ဖျေတ် ခရပ်","ထမင်းကြော် ယူမယ် မစပ်နဲ့"],
+   ["them","เอาน้ำอะไรครับ","အောက်နမ်အရိုင် ခရပ်","ရေ ဘာယူမလဲ"],
+   ["me","เอาน้ำเปล่าครับ","အောက် နမ်ပလောက် ခရပ်","ရေသန့် ယူမယ်"],
+   ["them","ได้ครับ รอสักครู่นะครับ","ဒိုင် ခရပ် ရောစက်ခရူနခရပ်","ရတယ် ခဏ စောင့်ပါနော်"],
+   ["me","อร่อยมากครับ เช็คบิลครับ","အရောင်(င်) မာ့က် ခရပ် ချေက်ဘိန် ခရပ်","အရမ်း အရသာရှိတယ် ဘေလ် ရှင်းမယ်"],
+   ["them","หกสิบบาทครับ","ဟို့က်စိပ်ဘာတ် ခရပ်","၆၀ ဘတ်"]]},
+ { t:"အလုပ် မေးခြင်း", s:"စက်ရုံမှာ အလုပ်လစ် ရှိ/မရှိ မေး", lines:[
+   ["me","สวัสดีครับ ผมกำลังหางานครับ","ဆဝပ်ဒီ ခရပ် ဖုမ် ကမ်လင် ဟာငန် ခရပ်","မင်္ဂလာပါ ကျွန်တော် အလုပ် ရှာနေတယ်"],
+   ["them","มีประสบการณ์ไหมครับ","မီပရစုပ်ကာန်မိုင် ခရပ်","အတွေ့အကြုံ ရှိလား"],
+   ["me","มีครับ ผมขยันครับ","မီ ခရပ် ဖုမ် ခယန် ခရပ်","ရှိတယ် ကျွန်တော် ကြိုးစားပါတယ်"],
+   ["me","เงินเดือนเท่าไหร่ครับ","ငန်ဒူအန် ထောက်(ဝ်)ရိုင် ခရပ်","လစာ ဘယ်လောက်လဲ"],
+   ["them","เดือนละหมื่นสองครับ","ဒူအန်လမူအန်စောင် ခရပ်","တစ်လ ၁၂,၀၀၀"],
+   ["me","มีที่พักไหมครับ","မီထိဖက်မိုင် ခရပ်","နေစရာ ပေးလား"],
+   ["them","มีครับ เริ่มงานพรุ่งนี้ได้ไหมครับ","မီ ခရပ် ရိမ်(မ်)ငန် ဖရုန်နီးဒိုင်မိုင် ခရပ်","ပေးတယ် မနက်ဖြန် စလုပ်လို့ ရမလား"],
+   ["me","ได้ครับ ขอบคุณมากครับ","ဒိုင် ခရပ် ခေါ့ပ်ခွန် မာ့က် ခရပ်","ရပါတယ် ကျေးဇူးအများကြီး တင်ပါတယ်"]]},
+ { t:"အခန်း ငှားခြင်း", s:"အခန်းလစ်၊ ဈေး၊ ရေ/မီး မေး", lines:[
+   ["me","สวัสดีครับ มีห้องว่างไหมครับ","ဆဝပ်ဒီ ခရပ် မီဟောင်ဝါင်မိုင် ခရပ်","မင်္ဂလာပါ အခန်းလစ် ရှိလား"],
+   ["them","มีครับ เดือนละสองพันห้าครับ","မီ ခရပ် ဒူအန်လစောင်ဖန်ဟာ ခရပ်","ရှိတယ် တစ်လ ၂,၅၀၀"],
+   ["me","ค่าน้ำค่าไฟเท่าไหร่ครับ","ခါနမ်ခါဖိုင် ထောက်(ဝ်)ရိုင် ခရပ်","ရေခ မီးခ ဘယ်လောက်လဲ"],
+   ["them","น้ำหน่วยละสิบ ไฟหน่วยละแปดครับ","နမ်နူအိုင်လစိပ် ဖိုင်နူအိုင်လပဲက် ခရပ်","ရေ တစ်ယူနစ် ၁၀၊ မီး တစ်ယူနစ် ၈"],
+   ["me","ดูห้องได้ไหมครับ","ဒူဟောင်ဒိုင်မိုင် ခရပ်","အခန်း ကြည့်လို့ ရမလား"],
+   ["them","ได้ครับ ตามผมมาครับ","ဒိုင် ခရပ် တာမ်ဖုမ်မာ ခရပ်","ရတယ် ကျွန်တော့်နောက် လိုက်ခဲ့ပါ"],
+   ["me","ผมเอาห้องนี้ครับ","ဖုမ် အောက်ဟောင်နီး ခရပ်","ဒီအခန်း ယူမယ်"],
+   ["them","มัดจำสองพันครับ","မတ်ကျာမ် စောင်ဖန် ခရပ်","စပေါ် ၂,၀၀၀"]]}
+];
+
 /* ============ STATE ============ */
 const KEY = "thai-sapwa-v2";
 let state = { done:{}, cards:{}, streak:0, lastDay:"", rate:0.85 };
@@ -626,6 +710,7 @@ function show(screen){
   if (screen === "today") renderToday();
   if (screen === "lessons") renderLessons();
   if (screen === "review") renderReview();
+  if (screen === "practice") renderPractice();
 }
 document.querySelectorAll("nav button").forEach(b =>
   b.addEventListener("click", () => show(b.dataset.screen)));
@@ -844,7 +929,377 @@ function doGrade(g){
   showReviewCard(false);
 }
 
+
+/* ============ PRACTICE MENU ============ */
+function practiceBack(){ renderPractice(); }
+function renderPractice(){
+  const wrap = document.getElementById("practice-wrap");
+  const items = [
+    ["🎤","အသံစစ်","ပြောကြည့်ပြီး မှန်/မှား စစ်ရန် (internet လို)","openMic()"],
+    ["🔁","Shadowing","နားထောင်ရင်း နောက်က လိုက်ပြော","openShadow()"],
+    ["🎧","နားထောင် quiz","အသံကြားပြီး အဓိပ္ပာယ် ရွေး","openListen()"],
+    ["🎭","Roleplay","ဆိုင်ရှင်/အလုပ်ရှင်နဲ့ စကားပြော သရုပ်ပြ","openRoleplayList()"],
+    ["🏆","အပတ်စဉ် checkpoint","တစ်ပတ်စာ စစ်ဆေးမှု (၈၀% အောင်)","openCheckpointList()"],
+    ["🗂","စကားလုံးများ","အမျိုးအစားလိုက် စကားလုံး + အသံ","openVocab()"],
+    ["📈","တိုးတက်မှု","မှတ်မိတဲ့ စာကြောင်း၊ streak၊ ရလဒ်","openStats()"],
+    ["💾","Progress backup","လေ့ကျင့်ထားတာ သိမ်း/ပြန်သွင်း","openBackup()"]
+  ];
+  wrap.innerHTML = "<h2>လေ့ကျင့်ခန်းများ</h2>" + items.map(it =>
+    '<button class="menu-item" onclick="' + it[3] + '"><span class="ico">' + it[0] +
+    '</span><span class="grow"><span class="t">' + it[1] + '</span><br><span class="s">' +
+    it[2] + "</span></span><span>›</span></button>").join("");
+}
+function practiceHead(title){
+  return '<button class="back" onclick="practiceBack()">← လေ့ကျင့်ခန်းများ</button>' +
+    "<h2>" + title + "</h2>";
+}
+function learnedSentences(){
+  const out = [];
+  LESSONS.forEach((l,i) => { if (state.done[i]) l.ex.forEach(s => out.push(s)); });
+  return out.length >= 8 ? out : LESSONS.slice(0,3).flatMap(l => l.ex);
+}
+function shuffle(a){ return a.slice().sort(() => Math.random() - 0.5); }
+
+/* ============ THEME ============ */
+function applyTheme(){
+  document.documentElement.dataset.theme = state.theme || "light";
+  document.getElementById("theme-btn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+}
+function toggleTheme(){
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  save(); applyTheme();
+}
+
+/* ============ MIC CHECK ============ */
+let micSentence = null;
+function openMic(){
+  const pool = learnedSentences();
+  micSentence = pool[Math.floor(Math.random() * pool.length)];
+  const wrap = document.getElementById("practice-wrap");
+  const supported = "webkitSpeechRecognition" in window || "SpeechRecognition" in window;
+  wrap.innerHTML = practiceHead("🎤 အသံစစ်") +
+    '<div class="card flash"><div class="muted">ဒီစာကြောင်းကို ထိုင်းလို ပြောကြည့်ပါ</div>' +
+    '<div class="prompt" style="margin-top:8px">' + esc(micSentence[2]) + "</div>" +
+    '<div class="answer-th thai">' + esc(micSentence[0]) + '</div>' +
+    '<div class="answer-ph">' + esc(micSentence[1]) + "</div>" +
+    '<button class="ghost-btn" onclick="speak(micSentence[0])">🔊 အရင် နားထောင်</button>' +
+    (supported
+      ? '<button class="mic-btn" id="mic-btn" onclick="startMic()">🎤</button>' +
+        '<div class="muted" id="mic-status">မိုက်ခလုတ် နှိပ်ပြီး ပြောပါ</div>'
+      : '<p class="muted">ဒီ browser မှာ အသံစစ်စနစ် မရပါ — Chrome နဲ့ ဖွင့်ကြည့်ပါ။</p>') +
+    '<div id="mic-result"></div>' +
+    '<button class="ghost-btn" onclick="openMic()">နောက်တစ်ကြောင်း →</button></div>';
+}
+function normThai(s){ return s.replace(/[\s。、,.!?ๆฯ]/g, ""); }
+function similarity(a, b){
+  a = normThai(a); b = normThai(b);
+  if (!a || !b) return 0;
+  const dp = Array.from({length: a.length+1}, (_,i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1] + (a[i-1]===b[j-1] ? 0 : 1));
+  return Math.round((1 - dp[a.length][b.length] / Math.max(a.length, b.length)) * 100);
+}
+function startMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.lang = "th-TH"; rec.interimResults = false; rec.maxAlternatives = 3;
+  const btn = document.getElementById("mic-btn"), st = document.getElementById("mic-status");
+  btn.classList.add("listening"); st.textContent = "နားထောင်နေတယ်… ပြောပါ";
+  rec.onresult = e => {
+    btn.classList.remove("listening");
+    const alts = [...e.results[0]].map(r => r.transcript);
+    const best = Math.max(...alts.map(a => similarity(a, micSentence[0])));
+    const heard = alts[0];
+    const msg = best >= 85 ? "အရမ်း ကောင်းတယ်! 🎉" :
+                best >= 60 ? "နီးစပ်တယ် — နားထောင်ပြီး ထပ်ပြောကြည့် 👍" :
+                             "ထပ်ကြိုးစားကြည့် — အရင် နားထောင်၊ ဖြည်းဖြည်း လိုက်ပြော 💪";
+    document.getElementById("mic-result").innerHTML =
+      '<div class="card" style="margin-top:12px"><div style="font-size:30px;font-weight:800;color:var(--accent)">' +
+      best + '%</div><div class="muted">ကြားလိုက်တာ: <span class="thai">' + esc(heard) +
+      "</span></div><div style='font-weight:700;margin-top:4px'>" + msg + "</div></div>";
+    st.textContent = "ထပ်ပြောချင်ရင် မိုက် ထပ်နှိပ်ပါ";
+    touchStreak();
+  };
+  rec.onerror = e => {
+    btn.classList.remove("listening");
+    st.textContent = e.error === "not-allowed"
+      ? "မိုက် ခွင့်ပြုချက် လိုတယ် — browser setting မှာ ခွင့်ပြုပေးပါ"
+      : "မကြားလိုက်ဘူး — internet ရှိမှ အလုပ်လုပ်တယ်၊ ထပ်စမ်းကြည့်";
+  };
+  rec.onend = () => btn.classList.remove("listening");
+  rec.start();
+}
+
+/* ============ SHADOWING ============ */
+let shadowList = [], shadowIdx = 0, shadowTimer = null, shadowPlaying = false;
+function openShadow(){
+  shadowList = shuffle(learnedSentences()).slice(0, 12);
+  shadowIdx = 0; shadowPlaying = false;
+  document.getElementById("practice-wrap").innerHTML = practiceHead("🔁 Shadowing") +
+    '<div class="card flash"><p class="muted">အသံ ဖွင့်ပေးမယ် — ၁ စက္ကန့် နောက်ကျပြီး အတိအကျ လိုက်ပြောပါ။ ' +
+    "အသံကျယ်ကျယ် ပြောမှ အကျိုးရှိတယ်။</p>" +
+    '<div id="shadow-box"></div>' +
+    '<button class="big-btn" id="shadow-btn" onclick="toggleShadow()">▶️ စမယ်</button>' +
+    '<button class="ghost-btn" onclick="openShadow()">🔀 စာကြောင်း အသစ် လဲမယ်</button></div>';
+  showShadow();
+}
+function showShadow(){
+  const s = shadowList[shadowIdx];
+  document.getElementById("shadow-box").innerHTML =
+    '<div class="muted">' + (shadowIdx+1) + " / " + shadowList.length + "</div>" +
+    '<div class="answer-th thai">' + esc(s[0]) + '</div>' +
+    '<div class="answer-ph">' + esc(s[1]) + '</div>' +
+    '<div class="muted">' + esc(s[2]) + "</div>";
+}
+function toggleShadow(){
+  shadowPlaying = !shadowPlaying;
+  document.getElementById("shadow-btn").textContent = shadowPlaying ? "⏸ ရပ်မယ်" : "▶️ ဆက်ဖွင့်မယ်";
+  if (shadowPlaying) shadowStep(); else clearTimeout(shadowTimer);
+}
+function shadowStep(){
+  if (!shadowPlaying) return;
+  showShadow();
+  const s = shadowList[shadowIdx];
+  speak(s[0]);
+  const wait = Math.max(3200, s[0].length * 190 / state.rate);
+  shadowTimer = setTimeout(() => {
+    shadowIdx++;
+    if (shadowIdx >= shadowList.length){
+      shadowPlaying = false; shadowIdx = 0;
+      document.getElementById("shadow-btn").textContent = "▶️ အစက ပြန်စမယ်";
+      toast("Shadowing ပြီးပြီ 🎉"); touchStreak(); showShadow();
+      return;
+    }
+    shadowStep();
+  }, wait);
+}
+
+/* ============ LISTENING QUIZ ============ */
+let listenScore = 0, listenRound = 0, listenAnswer = null;
+function openListen(){
+  listenScore = 0; listenRound = 0;
+  nextListen();
+}
+function nextListen(){
+  const pool = learnedSentences();
+  listenAnswer = pool[Math.floor(Math.random() * pool.length)];
+  const wrong = shuffle(pool.filter(s => s[2] !== listenAnswer[2])).slice(0,3);
+  const opts = shuffle([listenAnswer, ...wrong]);
+  listenRound++;
+  document.getElementById("practice-wrap").innerHTML = practiceHead("🎧 နားထောင် quiz") +
+    '<div class="card"><div class="muted">အမှတ် ' + listenScore + " · အကြိမ် " + listenRound +
+    " — အသံကို နားထောင်ပြီး အဓိပ္ပာယ် အမှန် ရွေးပါ</div>" +
+    '<button class="mic-btn" style="font-size:30px" onclick="speak(listenAnswer[0])">🔊</button>' +
+    opts.map(o => '<button class="opt" onclick="answerListen(this,\'' +
+      o[2].replace(/'/g,"\\'") + '\')">' + esc(o[2]) + "</button>").join("") +
+    '<div id="listen-fb"></div></div>';
+  setTimeout(() => speak(listenAnswer[0]), 350);
+}
+function answerListen(btn, choice){
+  const ok = choice === listenAnswer[2];
+  if (ok) listenScore++;
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === listenAnswer[2]) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+  });
+  document.getElementById("listen-fb").innerHTML =
+    '<div class="muted" style="margin:8px 0"><span class="thai" style="font-size:18px;color:var(--ink)">' +
+    esc(listenAnswer[0]) + "</span> · " + esc(listenAnswer[1]) + "</div>" +
+    '<button class="big-btn" onclick="nextListen()">နောက်တစ်ခု →</button>';
+  touchStreak();
+}
+
+
+/* ============ ROLEPLAY ============ */
+let rpIdx = 0, rpLine = 0;
+function openRoleplayList(){
+  document.getElementById("practice-wrap").innerHTML = practiceHead("🎭 Roleplay") +
+    '<p class="muted">တစ်ဖက်လူ ပြောတာ နားထောင်၊ ဆရာ့ အလှည့်မှာ မြန်မာအဓိပ္ပာယ် ကြည့်ပြီး ထိုင်းလို အရင် ပြောကြည့်၊ ပြီးမှ အဖြေ ဖွင့်စစ်။</p>' +
+    ROLEPLAYS.map((r,i) =>
+      '<button class="menu-item" onclick="openRoleplay(' + i + ')"><span class="ico">🎭</span>' +
+      '<span class="grow"><span class="t">' + esc(r.t) + '</span><br><span class="s">' +
+      esc(r.s) + "</span></span><span>›</span></button>").join("");
+}
+function openRoleplay(i){ rpIdx = i; rpLine = 0; showRoleplay(false); }
+function showRoleplay(reveal){
+  const r = ROLEPLAYS[rpIdx];
+  let html = practiceHead("🎭 " + esc(r.t)) + '<div class="card">';
+  for (let i = 0; i < rpLine; i++){
+    const L = r.lines[i];
+    html += '<div class="chat-line ' + L[0] + '"><div class="th thai">' + esc(L[1]) +
+      '</div><div class="ph">' + esc(L[2]) + '</div><div class="my">' + esc(L[3]) + "</div></div>";
+  }
+  if (rpLine >= r.lines.length){
+    html += '<p style="text-align:center;font-weight:700">ပြီးပြီ 🎉 ဒီအခန်းကို အလွတ် ပြောနိုင်အောင် ထပ်လေ့ကျင့်ပါ။</p>' +
+      '<button class="big-btn" onclick="openRoleplay(' + rpIdx + ')">🔁 အစက ပြန်လုပ်မယ်</button>' +
+      '<button class="ghost-btn" onclick="openRoleplayList()">အခြား အခန်း ရွေးမယ်</button>';
+  } else {
+    const L = r.lines[rpLine];
+    if (L[0] === "them"){
+      html += '<div class="chat-line them"><div class="th thai">' + esc(L[1]) +
+        '</div><div class="ph">' + esc(L[2]) + '</div><div class="my">' + esc(L[3]) + "</div></div>" +
+        '<button class="ghost-btn" onclick="speak(ROLEPLAYS[rpIdx].lines[rpLine][1])">🔊 နားထောင်</button>' +
+        '<button class="big-btn" style="margin-top:8px" onclick="rpLine++;showRoleplay(false)">ဆက်သွားမယ် →</button>';
+    } else if (!reveal){
+      html += '<div class="chat-line me"><div class="my" style="font-size:15px;color:var(--ink)">🗣 ဆရာ ပြောရမှာ: <b>' +
+        esc(L[3]) + "</b></div></div>" +
+        '<button class="big-btn" onclick="showRoleplay(true)">ပြောပြီးပြီ — အဖြေ ကြည့်မယ်</button>';
+    } else {
+      html += '<div class="chat-line me"><div class="th thai">' + esc(L[1]) +
+        '</div><div class="ph">' + esc(L[2]) + '</div><div class="my">' + esc(L[3]) + "</div></div>" +
+        '<button class="ghost-btn" onclick="speak(ROLEPLAYS[rpIdx].lines[rpLine][1])">🔊 နားထောင်ပြီး လိုက်ပြော</button>' +
+        '<button class="big-btn" style="margin-top:8px" onclick="rpLine++;showRoleplay(false);touchStreak()">ဆက်သွားမယ် →</button>';
+    }
+  }
+  document.getElementById("practice-wrap").innerHTML = html + "</div>";
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+/* ============ CHECKPOINT ============ */
+let cpWeek = 0, cpQs = [], cpPos = 0, cpScore = 0;
+function openCheckpointList(){
+  state.checkpoints = state.checkpoints || {};
+  document.getElementById("practice-wrap").innerHTML = practiceHead("🏆 အပတ်စဉ် checkpoint") +
+    '<p class="muted">မေးခွန်း ၁၀ ခု၊ ၈၀% (၈ ခု) မှန်ရင် အောင်တယ်။ မအောင်ရင် အဲ့ဒီပတ် သင်ခန်းစာတွေ ပြန်နွှေးပြီး ထပ်စမ်းပါ — ရှက်စရာ မဟုတ်ဘူး။</p>' +
+    WEEKS.map((w,i) => {
+      const passed = state.checkpoints[i+1];
+      return '<button class="menu-item" onclick="startCheckpoint(' + (i+1) + ')">' +
+        '<span class="ico">' + (passed ? "✅" : "🏆") + '</span><span class="grow"><span class="t">' +
+        esc(w) + '</span><br><span class="s">' + (passed ? "အောင်ပြီး (" + passed + "/10)" : "မစမ်းရသေး") +
+        "</span></span><span>›</span></button>";
+    }).join("");
+}
+function startCheckpoint(week){
+  cpWeek = week; cpPos = 0; cpScore = 0;
+  const pool = LESSONS.filter(l => l.w === week).flatMap(l => l.ex);
+  const all = LESSONS.flatMap(l => l.ex);
+  cpQs = shuffle(pool).slice(0, 10).map((s, i) => {
+    const type = i % 3; /* 0: my->th, 1: th->my, 2: listen->my */
+    const wrong = shuffle(all.filter(x => x[2] !== s[2] && x[0] !== s[0])).slice(0,3);
+    return { s, type, opts: shuffle([s, ...wrong]) };
+  });
+  showCheckpoint();
+}
+function showCheckpoint(){
+  const wrap = document.getElementById("practice-wrap");
+  if (cpPos >= cpQs.length){
+    const passed = cpScore >= 8;
+    state.checkpoints = state.checkpoints || {};
+    if (passed) state.checkpoints[cpWeek] = Math.max(state.checkpoints[cpWeek] || 0, cpScore);
+    save(); touchStreak();
+    wrap.innerHTML = practiceHead("🏆 ရလဒ်") +
+      '<div class="card flash"><div style="font-size:48px">' + (passed ? "🎉" : "💪") + "</div>" +
+      "<h2>" + cpScore + " / 10 " + (passed ? "— အောင်ပြီ!" : "— မအောင်သေးဘူး") + "</h2>" +
+      '<p class="muted">' + (passed
+        ? "နောက်ပတ် ဆက်သွားလို့ရပြီ။ ပြန်နွှေးတော့ နေ့တိုင်း ဆက်လုပ်ပါ။"
+        : "ဒီပတ် သင်ခန်းစာတွေ ပြန်ဖွင့် လေ့ကျင့်ပြီး ထပ်စမ်းကြည့်ပါ။") + "</p>" +
+      '<button class="big-btn" onclick="openCheckpointList()">Checkpoint စာရင်း</button></div>';
+    return;
+  }
+  const q = cpQs[cpPos];
+  let promptHtml = "", optLabel = o => o[2];
+  if (q.type === 0){ promptHtml = '<div class="prompt">' + esc(q.s[2]) + '</div><div class="muted">ထိုင်းလို ဘယ်လို ပြောလဲ</div>'; optLabel = o => o[0]; }
+  else if (q.type === 1){ promptHtml = '<div class="prompt thai">' + esc(q.s[0]) + '</div><div class="muted">အဓိပ္ပာယ် ဘာလဲ</div>'; }
+  else { promptHtml = '<button class="mic-btn" style="font-size:30px" onclick="speak(cpQs[cpPos].s[0])">🔊</button><div class="muted">ကြားရတဲ့ စာကြောင်းရဲ့ အဓိပ္ပာယ် ရွေးပါ</div>'; }
+  wrap.innerHTML = practiceHead("🏆 " + esc(WEEKS[cpWeek-1])) +
+    '<div class="card flash"><div class="muted">မေးခွန်း ' + (cpPos+1) + " / 10 · အမှတ် " + cpScore + "</div>" +
+    '<div style="margin:12px 0">' + promptHtml + "</div>" +
+    q.opts.map(o => '<button class="opt' + (q.type===0 ? " thai" : "") +
+      '" onclick="answerCheckpoint(this,\'' + (q.type===0 ? o[0] : o[2]).replace(/'/g,"\\'") +
+      '\')">' + esc(optLabel(o)) + "</button>").join("") +
+    '<div id="cp-fb"></div></div>';
+  if (q.type === 2) setTimeout(() => speak(q.s[0]), 350);
+}
+function answerCheckpoint(btn, choice){
+  const q = cpQs[cpPos];
+  const correct = q.type === 0 ? q.s[0] : q.s[2];
+  if (choice === correct) cpScore++;
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add("correct");
+    else if (b === btn) b.classList.add("wrong");
+  });
+  document.getElementById("cp-fb").innerHTML =
+    '<div class="muted" style="margin:8px 0"><span class="thai" style="font-size:17px;color:var(--ink)">' +
+    esc(q.s[0]) + "</span> · " + esc(q.s[1]) + " · " + esc(q.s[2]) + "</div>" +
+    '<button class="big-btn" onclick="cpPos++;showCheckpoint()">နောက်တစ်ခု →</button>';
+}
+
+/* ============ VOCAB ============ */
+function openVocab(){
+  const cats = [["နေရာများ", PLACES], ["ပစ္စည်းများ", THINGS], ["အချိန်များ", TIME.filter(t => t[0])]];
+  FORMULAS.forEach(f => f.slots.forEach(slot => {
+    if (slot.items.length >= 6 && slot.items !== PLACES && slot.items !== THINGS)
+      cats.push([f.name.split("—")[0].trim() + " · " + slot.label, slot.items]);
+  }));
+  document.getElementById("practice-wrap").innerHTML = practiceHead("🗂 စကားလုံးများ") +
+    cats.map(c => '<div class="card"><h3>' + esc(c[0]) + "</h3>" +
+      c[1].map(w => sentRow(w)).join("") + "</div>").join("");
+}
+
+/* ============ STATS ============ */
+function openStats(){
+  const cards = Object.values(state.cards);
+  const mastered = cards.filter(c => c.iv >= 7).length;
+  const doneCount = Object.keys(state.done).length;
+  const cpPassed = Object.keys(state.checkpoints || {}).length;
+  document.getElementById("practice-wrap").innerHTML = practiceHead("📈 တိုးတက်မှု") +
+    '<div class="stat-grid">' +
+    '<div class="stat-box"><div class="n">🔥 ' + state.streak + '</div><div class="l">ရက်ဆက် လေ့ကျင့်မှု</div></div>' +
+    '<div class="stat-box"><div class="n">' + doneCount + " / " + LESSONS.length + '</div><div class="l">သင်ခန်းစာ ပြီးပြီ</div></div>' +
+    '<div class="stat-box"><div class="n">' + cards.length + '</div><div class="l">ပြန်နွှေးစာကြောင်း စုစုပေါင်း</div></div>' +
+    '<div class="stat-box"><div class="n">' + mastered + '</div><div class="l">မှတ်မိပြီ (၇ ရက်ကျော် ကြားခံ)</div></div>' +
+    '<div class="stat-box"><div class="n">' + cpPassed + " / 8</div><div class='l'>Checkpoint အောင်ပြီး</div></div>" +
+    '<div class="stat-box"><div class="n">' + dueCards().length + '</div><div class="l">ဒီနေ့ ပြန်နွှေးရန်</div></div>' +
+    "</div>" +
+    '<div class="card" style="margin-top:12px"><h3>အပတ်လိုက် တိုးတက်မှု</h3>' +
+    WEEKS.map((w,i) => {
+      const total = LESSONS.filter(l => l.w === i+1).length;
+      const done = LESSONS.filter((l,li) => l.w === i+1 && state.done[li]).length;
+      return '<div class="muted">' + esc(w) + " — " + done + "/" + total + "</div>" +
+        '<div class="progress"><div style="width:' + Math.round(done/total*100) + '%"></div></div>';
+    }).join("") + "</div>";
+}
+
+/* ============ BACKUP ============ */
+function openBackup(){
+  document.getElementById("practice-wrap").innerHTML = practiceHead("💾 Progress backup") +
+    '<div class="card"><p class="muted">လေ့ကျင့်ထားတဲ့ progress (သင်ခန်းစာ၊ ပြန်နွှေး၊ streak) ကို file အဖြစ် ' +
+    "ထုတ်သိမ်းထားပါ။ ဖုန်းပြောင်းရင် ဒါမှမဟုတ် browser ရှင်းမိရင် ဒီ file ကနေ ပြန်သွင်းလို့ရတယ်။</p>" +
+    '<button class="big-btn" onclick="exportBackup()">⬇️ Backup file ထုတ်မယ်</button>' +
+    '<label class="ghost-btn" style="text-align:center;cursor:pointer">⬆️ Backup file ပြန်သွင်းမယ်' +
+    '<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this)"></label>' +
+    '<p class="muted">သတိ: ပြန်သွင်းရင် လက်ရှိ progress ကို အစားထိုးသွားမယ်။</p></div>';
+}
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "thai-sapwa-backup-" + todayStr() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Backup file ထုတ်ပြီးပြီ 💾");
+}
+function importBackup(input){
+  const file = input.files[0];
+  if (!file) return;
+  file.text().then(txt => {
+    try {
+      const data = JSON.parse(txt);
+      if (!data || typeof data !== "object" || !("cards" in data)) throw new Error("bad");
+      state = Object.assign({ done:{}, cards:{}, streak:0, lastDay:"", rate:0.85 }, data);
+      save(); applyTheme(); renderHeader();
+      toast("Progress ပြန်သွင်းပြီးပြီ ✅");
+      show("today");
+    } catch(e){ toast("File မမှန်ဘူး — backup file ဟုတ်ရဲ့လား စစ်ပါ"); }
+  });
+}
+
 /* ============ INIT ============ */
+applyTheme();
 initBuilder();
 renderHeader();
 show("today");
